@@ -5,6 +5,7 @@ Everything here is a starter set: stand-ins from free packs and from a synthesis
 ## Credits
 
 - Figures (`characters/`): KayKit Adventurers and KayKit Skeletons character packs by Kay Lousberg, [kaylousberg.com](https://www.kaylousberg.com). Licence CC0.
+- Fourfold's own art: `characters/warden.glb`, `characters/porter.glb` and `props/lamp.glb` are made from scratch for the game by the scripts in `tools/art/shapes/`. The two figures are built on the KayKit skeleton and play KayKit's CC0 clips; no other third-party art is in them.
 - Room pieces (`kit/`): KayKit Dungeon Remastered by Kay Lousberg. Licence CC0.
 
 - Sound effects (`sound/`), all CC0, from OpenGameArt:
@@ -22,13 +23,13 @@ One `.glb` per hero and enemy. Which file belongs to whom is the table in `scrip
 
 | Who | File | Stand-in |
 |---|---|---|
-| The Gatewarden (`warden`) | `warden.glb` | Knight, sword and shield |
+| The Gatewarden (`warden`) | `warden.glb` | **Fourfold's own**: steel-blue tabard, round helm, sword and round shield |
 | The Lamplighter (`mender`) | `lamplighter.glb` | Mage in teal, staff |
 | The Kelpwife (`bloomweaver`) | `kelpwife.glb` | Hooded rogue in green, staff |
 | The Wrecker (`duelist`) | `wrecker.glb` | Barbarian in plum, two axes |
 | The Harpooner (`ranger`) | `harpooner.glb` | Rogue in oilskin yellow, crossbow |
 | The Chandler (`pyromancer`) | `chandler.glb` | Mage in umber, wand and book |
-| Drowned Porter (`brute`) | `porter.glb` | Skeleton warrior, axe |
+| Drowned Porter (`brute`) | `porter.glb` | **Fourfold's own**: hunched drowned monk, rope coil, glowing eyes, the abbey's great iron key |
 | Penitent (`berserker`) | `penitent.glb` | Bare skeleton, two blades |
 | Brine Cantor (`hexer`) | `cantor.glb` | Skeleton mage in violet, staff |
 | Tide Almoner (`shaman`) | `almoner.glb` | Skeleton mage in green |
@@ -64,7 +65,15 @@ Save your `.glb` over the file of the same name and let Godot import it. Nothing
 
 A figure that borrows another's clips as an animation library called `shared` works too: the game looks for `run`, then `shared/run`. A hero or enemy with no file is drawn as the old grey capsule.
 
-Each `.glb` has a `_colour.png` beside it, which Godot writes when it imports the file. Commit both, with their `.import` files.
+Each `.glb` has a `_colour.png` beside it, which Godot writes when it imports the file; figures with glowing parts (eyes, a gem) have a `_glow.png` too. Commit them all, with their `.import` files. Godot names these pictures after the file and the image inside it, so the images in a `.glb` should be called `colour` and `glow` (the scripts in `tools/art/shapes/` do this).
+
+## Props: `props/`
+
+Things that stand in a room. Nothing places them yet.
+
+| Prop | What |
+|---|---|
+| `lamp.glb` | Sanctuary lamp: carved stone pedestal, brass lantern, teal glass and a candle, 1.2 m tall, two materials (the glass is see-through), no clips |
 
 ## Room pieces: `kit/`
 
@@ -129,7 +138,20 @@ blender -b -P tools/art/make_kit.py -- ~/fourfold-art/kits game/assets/kit
 godot --headless --path game --import
 ```
 
-Who wears what, in which colours and at what height, is the `CAST` table at the top of `make_figures.py`; add a name after the folders to build only that figure.
+Who wears what, in which colours and at what height, is the `CAST` table at the top of `make_figures.py`; add a name after the folders to build only that figure. `warden` and `porter` are still in that table, so building every figure this way puts the old stand-ins back over Fourfold's own; name the figures you want instead.
+
+Fourfold's own figures and props are built from shapes by `tools/art/shapes/` with Blender run as a Python module (no Blender install needed). They write previews beside the model, so build into a folder of their own and copy the `.glb` across:
+
+```sh
+pip install bpy==5.2.5 numpy pillow                                    # Python 3.13
+python tools/art/shapes/figure.py ~/fourfold-art/kits /tmp/shapes warden porter
+python tools/art/shapes/lamp.py /tmp/shapes
+cp /tmp/shapes/warden.glb /tmp/shapes/porter.glb game/assets/characters/
+cp /tmp/shapes/lamp.glb game/assets/props/
+godot --headless --path game --import
+```
+
+Each figure's parts, colours, height and attack clip are in `tools/art/shapes/figures_def.py`.
 
 For the sounds, download and unzip each pack named under Credits into a folder of its own in `~/fourfold-art/kits/audio/` (`artisticdude-rpg`, `oga-80-rpg-sfx`, `oga-100-sfx`, `kenney-rpg`, `kenney-ui`), then:
 

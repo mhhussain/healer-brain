@@ -173,10 +173,8 @@
   "args": []
  },
  "candle_staff": {
-  "seed": 3,
+  "seed": 1,
   "dest": "chandler/candle_staff",
-  "args": [
-   "--warm"
-  ]
+  "args": []
  }
 }

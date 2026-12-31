@@ -16,6 +16,7 @@ ap.add_argument("--eyes", help="lx,ly,rx,ry,w,h: the two eye centres and half si
 ap.add_argument("--square", action="store_true", help="turn a flat prop about the vertical so its broad face looks along +Z")
 ap.add_argument("--warm", action="store_true", help="make bright amber texels (flames, lamp glass) glow")
 ap.add_argument("--glass", action="store_true", help="tint pale window panes lamp amber and make them glow")
+ap.add_argument("--flip", action="store_true", help="turn a prop upside down (half a turn about +Z)")
 a = ap.parse_args()
 np.random.seed(0)
 
@@ -29,6 +30,8 @@ if a.square:
     R[0, 0], R[0, 2], R[2, 0], R[2, 2] = n[1], -n[0], n[0], n[1]
     mat_keep = hi.visual
     hi = trimesh.Trimesh(trimesh.transform_points(hi.vertices, R), hi.faces, visual=mat_keep, process=False)
+if a.flip:
+    hi = trimesh.Trimesh(hi.vertices * [-1, -1, 1], hi.faces, visual=hi.visual, process=False)
 mat = hi.visual.material
 base = np.asarray(mat.baseColorTexture.convert("RGB"))
 mr = mat.metallicRoughnessTexture

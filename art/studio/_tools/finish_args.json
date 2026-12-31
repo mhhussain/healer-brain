@@ -135,5 +135,48 @@
  "chandler": {
   "seed": 3,
   "dest": "chandler/model"
+ },
+ "warden_shield": {
+  "seed": 2,
+  "dest": "gatewarden/shield",
+  "args": [
+   "--square"
+  ]
+ },
+ "warden_mace": {
+  "seed": 9,
+  "dest": "gatewarden/mace",
+  "args": []
+ },
+ "lantern_staff": {
+  "seed": 3,
+  "dest": "lamplighter/lantern_staff",
+  "args": [
+   "--warm"
+  ]
+ },
+ "crook": {
+  "seed": 5,
+  "dest": "kelpwife/crook",
+  "args": []
+ },
+ "cutlass": {
+  "seed": 3,
+  "dest": "wrecker/cutlass",
+  "args": [
+   "--flip"
+  ]
+ },
+ "harpoon": {
+  "seed": 9,
+  "dest": "harpooner/harpoon",
+  "args": []
+ },
+ "candle_staff": {
+  "seed": 3,
+  "dest": "chandler/candle_staff",
+  "args": [
+   "--warm"
+  ]
  }
 }

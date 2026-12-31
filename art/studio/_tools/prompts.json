@@ -104,7 +104,7 @@
   },
   "warden_mace": {
    "kind": "prop",
-   "subject": "A short heavy flanged steel mace with a leather wrapped grip, standing upright with the head on top, side view"
+   "subject": "A heavy flanged steel mace: a short sturdy shaft with a brown leather wrapped grip and on top a compact pear-shaped iron head with six thick flat vertical ridges with rounded edges, standing upright with the head on top, side view"
   },
   "lantern_staff": {
    "kind": "prop",
@@ -112,15 +112,15 @@
   },
   "crook": {
    "kind": "prop",
-   "subject": "A gnarled driftwood shepherd's crook wound with green kelp and small shells, standing upright, side view"
+   "subject": "A shepherd's crook: a long thin straight driftwood pole, taller than a person, ending at the top in one smooth round hooked curl, a few strands of green kelp and small shells tied just below the curl, standing upright, side view"
   },
   "cutlass": {
    "kind": "prop",
-   "subject": "A broad curved sailor's cutlass with a brass basket guard and a plum-purple tassel, standing upright with the blade pointing up, side view"
+   "subject": "A sailor's cutlass sword with a long very broad single-edged steel blade, slightly curved, a large brass cup guard covering the hand, a short grip wrapped in purple cord, standing vertical with the blade pointing straight up and the grip at the bottom, side view"
   },
   "harpoon": {
    "kind": "prop",
-   "subject": "A long whaling harpoon with a wooden shaft, a barbed iron head at the top and a coil of rope near the bottom, standing upright, side view"
+   "subject": "A long throwing spear for whaling: one straight wooden pole ending in one single narrow sharp iron point shaped like a fish hook barb, like a long arrow with a single arrowhead, a coil of thin rope wrapped around the lower part, standing upright, side view"
   },
   "candle_staff": {
    "kind": "prop",

@@ -52,7 +52,7 @@ def warden(rig):
     rig.reshape({"upperarm.*": {"by": (0.055, 0, 0.0)}, "lowerarm.*": (1.03, 1, 1), "head": {"by": (0, -0.02, 0)}})
     J = rig.J
     s = Spec("warden", 1.62, 1.68)
-    s.tex = 1024
+    s.tex = 768
 
     def gate(p, n, c):  # a tower and a wave on his tabard
         x, z = p[:, 0], p[:, 2] - 0.80
@@ -181,7 +181,7 @@ def lamplighter(rig):
     rig.reshape({"upperarm.*": {"by": (-0.015, 0, -0.005)}, "head": {"by": (0, -0.015, -0.005)}})
     J = rig.J
     s = Spec("lamplighter", 1.60, 1.67)
-    s.tex = 1024
+    s.tex = 768
 
     def hem(p, n, c):  # a teal border of little lamps
         z = p[:, 2]
@@ -200,7 +200,9 @@ def lamplighter(rig):
     b = Clay("body", 0.0088, 2300)
     b.add(lathe([(0.030, 0.345), (0.10, 0.330), (0.30, 0.262), (0.52, 0.190), (0.64, 0.168), (0.80, 0.190), (0.98, 0.205), (1.10, 0.170), (1.20, 0.075)], sy=0.88, folds=(8, 0.026), r=0.012, seed=2), "robe", pull)
     b.sub(lathe([(-0.10, 0.32), (0.05, 0.305), (0.16, 0.12)], sy=0.88), "inner")
-    boots(b, J, s=0.86, top=0.16)
+    f = Clay("feet", 0.0088, 420)
+    boots(f, J, s=0.66, top=0.16)
+    s.pieces.append(f)
     b.wrap(slab((0, 0, 0.635), (0, 0, 1), 0.085), 0.014, "sash", r=0.006)
     b.add(ell(0.09, -0.170, 0.635, 0.036), "sash", "hips", k=0.01)
     for dx, l in ((0.02, 0.30), (0.06, 0.24)):
@@ -268,7 +270,7 @@ def kelpwife(rig):
     rig.reshape({"head": {"by": (0, -0.075, -0.040)}, "upperarm.*": {"by": (0.0, -0.01, -0.02)}})
     J = rig.J
     s = Spec("kelpwife", 1.54, 1.60)
-    s.tex = 1024
+    s.tex = 768
     s.mats = living("#c98e6b",
         dress=Mat("#5b6f3c", lo="#22331f", hi="#a4b765", blotch=0.6, edge=0.3, damp=0.10), shawl=Mat("#3f7d4e", lo="#143a34", hi="#94c96f", blotch=0.6, edge=0.4, grain=(26, 26, 7, 0.25)),
         kelp=Mat("#5d9a3f", lo="#1c4a33", hi="#c3e070", edge=0.5, blotch=0.5), inner=Mat("#26341f"),
@@ -279,7 +281,9 @@ def kelpwife(rig):
     b = Clay("body", 0.0088, 2300)
     b.add(lathe([(0.035, 0.375), (0.10, 0.360), (0.30, 0.300), (0.50, 0.245), (0.64, 0.215), (0.82, 0.225), (1.00, 0.225), (1.12, 0.175), (1.20, 0.08)], sy=0.90, folds=(9, 0.026), r=0.012, seed=7), "dress", coat_pull(J, 0.58, 0.05, 0.62))
     b.sub(lathe([(-0.10, 0.35), (0.05, 0.335), (0.16, 0.12)], sy=0.90), "inner")
-    boots(b, J, s=0.90, top=0.16)
+    f = Clay("feet", 0.0088, 420)
+    boots(f, J, s=0.90, top=0.16)
+    s.pieces.append(f)
     b.add(ell(0, 0.09, 1.06, 0.20, 0.14, 0.14), "dress", "chest", k=0.08)
     rope_ring(b, 0, 0, 0.625, 0.232, 0.022, "rope", "hips", sy=0.90, turns=2)
     rng = np.random.default_rng(2)
@@ -354,7 +358,7 @@ def wrecker(rig):
     rig.reshape({"upperarm.*": {"by": (0.020, 0, 0)}, "lowerarm.*": (1.04, 1, 1), "head": {"by": (0, -0.02, 0)}})
     J = rig.J
     s = Spec("wrecker", 1.64, 1.67)
-    s.tex = 1024
+    s.tex = 768
 
     def spots(p, n, c):
         q = np.stack([np.arctan2(p[:, 1], p[:, 0]) * 3.2, p[:, 2] * 15], 1)
@@ -449,7 +453,7 @@ def harpooner(rig):
     rig.reshape({"head": {"by": (0, -0.02, 0)}})
     J = rig.J
     s = Spec("harpooner", 1.62, 1.67)
-    s.tex = 1024
+    s.tex = 768
     s.mats = living("#8f5a3f",
         oil=Mat("#efb42f", lo="#8f4d22", hi="#fff08a", blotch=0.45, edge=0.6, edge_col="#fff6bf"), knit=Mat("#2f5870", lo="#122638", hi="#739fb0", blotch=0.4, grain=(60, 60, 8, 0.2)),
         trouser=Mat("#4b4f58", lo="#1e212d", hi="#868c94"), hair=Mat("#2a2028", lo="#0f0a12", hi="#6b5454", grain=(50, 50, 9, 0.5)),
@@ -557,7 +561,7 @@ def chandler(rig):
     rig.reshape({"upperarm.*": {"by": (0.02, 0, 0)}, "head": {"by": (0, -0.02, 0)}})
     J = rig.J
     s = Spec("chandler", 1.60, 1.67)
-    s.tex = 1024
+    s.tex = 768
     s.mats = living("#e2ab86",
         coat=Mat("#8a4a28", lo="#38191c", hi="#d99357", blotch=0.6, edge=0.4), vest=Mat("#b5762f", lo="#57301f", hi="#f0b95f", edge=0.4, fn=quilt),
         shirt=Mat("#ece1c6", lo="#8d8a88", hi="#fffdf0", edge=0.3), trouser=Mat("#4a3b36", lo="#1d1619", hi="#8a7264"),

@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2480bc4e44d060f53ca6cc022c574e70"
+"md5": "046ca9a03a91057655638712f219d4b7"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/net_brother_glow.jpg-df346d4a3f4f4ef037ac4719
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

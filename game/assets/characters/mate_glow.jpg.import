@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "7d47bf4898a85ef6d6fae781c560eb56"
+"md5": "dae89c4180208949551e92b989bb0f77"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/mate_glow.jpg-68dbce1a008fe98b4faad86a92da708
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

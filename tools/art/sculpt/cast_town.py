@@ -195,7 +195,8 @@ def crier(rig):
         n.add(cap((gx, 0.19 * m, gz), (gx, 0.235 * m, gz), 0.020), "wood", "hand.l")
         n.add(ell(gx, 0.245 * m, gz, 0.030), "brass", "hand.l")
     n.add(fn(lambda p: np.maximum(np.maximum(np.abs(p[:, 0] - gx - 0.042 - 0.025 * np.sin((gz - p[:, 2]) * 13)) * 0.94 - 0.009, np.abs(p[:, 1]) - 0.165 - 0.006 * np.sin(p[:, 2] * 60)),
-                                     np.maximum(p[:, 2] - gz, gz - 0.45 - p[:, 2])), (gx - 0.05, -0.18, gz - 0.46), (gx + 0.10, 0.18, gz + 0.01)), "page")
+                                     np.maximum(p[:, 2] - gz, gz - 0.45 - p[:, 2])), (gx - 0.05, -0.18, gz - 0.46), (gx + 0.10, 0.18, gz + 0.01)), "page",
+          lambda p: {"hand.l": smoothstep(gz - 0.10, gz, p[:, 2]), "scroll": 1 - smoothstep(gz - 0.10, gz, p[:, 2])})
     n.add(lathe([(-0.010, 0.050), (0.010, 0.046)], smooth=False, folds=(7, 0.006), even=True, r=0.006).at(gx + 0.048, 0.05, gz - 0.40, ry=90), "plume")
     s.pieces.append(n)
     return s
@@ -319,7 +320,7 @@ def dredger(rig):
     s.lean = {"spine": (5, 0, 0), "chest": (7, 0, 0), "head": (-10, 0, 0)}
     s.clips = {"idle": "Idle_Combat", "run": "Running_C", "attack": "1H_Melee_Attack_Slice_Horizontal", "cast": "Throw", "fall": "Death_A"}
 
-    b = Clay("body", 0.0092, 2700)
+    b = Clay("body", 0.0092, 2100)
     legs(b, J, "suit", (0.140, 0.110, 0.105), folds=0.009)
     boots(b, J, "glove", s=1.22, top=0.20, cuff="strap", toe="iron")
     b.add(ell(0, 0.0, hz + 0.09, 0.225, 0.185, 0.15), "suit", "hips", k=0.08)
@@ -336,14 +337,16 @@ def dredger(rig):
         a = 2 * math.pi * (i + 0.5) / 8
         b.add(ell(0.300 * math.cos(a), 0.264 * math.sin(a), hz + 0.625, 0.025), "copper", "chest")
     # a creel of shells on his back
-    b.add(lathe([(-0.19, 0.125), (-0.16, 0.165), (0.05, 0.185), (0.19, 0.170), (0.21, 0.185)], sy=0.80, r=0.01).bump(
+    k = Clay("creel", 0.0092, 800)
+    k.add(lathe([(-0.19, 0.125), (-0.16, 0.165), (0.05, 0.185), (0.19, 0.170), (0.21, 0.185)], sy=0.80, r=0.01).bump(
         lambda p: np.sign(np.sin(p[:, 2] * 95)) * np.sin(np.arctan2(p[:, 1], p[:, 0]) * 16) * 0.9, 0.009).at(0, 0.30, hz + 0.42), "canvas", "chest")
     rng = np.random.default_rng(3)
     for i in range(7):
-        b.add(ell(rng.uniform(-0.10, 0.10), 0.30 + rng.uniform(-0.07, 0.07), hz + 0.65, 0.058, 0.050, 0.030).at(0, 0, 0.0), "barnacle" if i % 2 else "iron", "chest")
-    weed(b, [(0.14, 0.40, hz + 0.63), (0.19, 0.47, hz + 0.50), (0.17, 0.47, hz + 0.33), (0.20, 0.46, hz + 0.20)], "chest", "weed", 0.034)
-    weed(b, [(-0.12, 0.43, hz + 0.63), (-0.15, 0.49, hz + 0.46), (-0.11, 0.48, hz + 0.28)], "chest", "weed", 0.030)
+        k.add(ell(rng.uniform(-0.10, 0.10), 0.30 + rng.uniform(-0.07, 0.07), hz + 0.65, 0.058, 0.050, 0.030).at(0, 0, 0.0), "barnacle" if i % 2 else "iron", "chest")
+    weed(k, [(0.14, 0.40, hz + 0.63), (0.19, 0.47, hz + 0.50), (0.17, 0.47, hz + 0.33), (0.20, 0.46, hz + 0.20)], "chest", "weed", 0.034)
+    weed(k, [(-0.12, 0.43, hz + 0.63), (-0.15, 0.49, hz + 0.46), (-0.11, 0.48, hz + 0.28)], "chest", "weed", 0.030)
     weed(b, [(-0.20, -0.17, hz + 0.68), (-0.215, -0.265, hz + 0.54), (-0.18, -0.255, hz + 0.38), (-0.20, -0.25, hz + 0.27)], "chest", "weed", 0.030)
+    s.pieces.append(k)
     barnacles(b, [(0.22, -0.20, hz + 0.66)], "chest", size=0.028, seed=4)
     s.pieces.append(b)
     hd = Clay("hands", 0.0080, 800)

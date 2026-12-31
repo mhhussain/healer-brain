@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "042d42946e54392ceb536f2f7f6c1ee6"
+"md5": "abf26291b125254a413e8f3dcc62fc6b"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/lamplighter_colour.jpg-2076ba8645889208ec264e
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

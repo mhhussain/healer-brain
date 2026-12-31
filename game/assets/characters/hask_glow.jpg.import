@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "fb6865bb1aa822106b191dd864951b5a"
+"md5": "973fdc41d3f7955a1b125ede7040d28d"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/hask_glow.jpg-1bd801077582db6c321d402bd9f962f
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

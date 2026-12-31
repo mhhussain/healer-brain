@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c1f63ea54d0ac6ecbe76460986c38438"
+"md5": "2fde04b11addbdfe30f2fd390d976cfe"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/wrecker_colour.jpg-f46c484f9b4fc23fedfca057aa
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

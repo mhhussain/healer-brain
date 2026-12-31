@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c98e13aa1f9cb587e371ebdc47966b3b"
+"md5": "3fe8ade66b24be5bb57500ac3aee64b0"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/kelpwife_colour.jpg-3862df119184662c6aecc3822
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

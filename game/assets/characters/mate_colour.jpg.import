@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b2fe901695b97746b06b3854246488ab"
+"md5": "a18ece18d507762e7262d7d209ae4a14"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/mate_colour.jpg-c99d063dcd3c70476020ef59a538c
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

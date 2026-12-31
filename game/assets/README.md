@@ -67,7 +67,7 @@ Save your `.glb` over the file of the same name and let Godot import it. Nothing
 
 A figure that borrows another's clips as an animation library called `shared` works too: the game looks for `run`, then `shared/run`. A hero or enemy with no file is drawn as the old grey capsule.
 
-Each `.glb` has a `_colour.png` (`_colour.jpg` for the sculpted ones) beside it, which Godot writes when it imports the file; figures with glowing parts (eyes, a gem) have a `_glow.png` too. Commit them all, with their `.import` files. Godot names these pictures after the file and the image inside it, so the images in a `.glb` should be called `colour` and `glow` (the scripts in `tools/art/` do this). The sculpted figures' pictures are imported as lossy (`compress/mode=1` in their `.import` files) to keep the download small.
+Each `.glb` has a `_colour.png` (`_colour.jpg` for the sculpted ones) beside it, which Godot writes when it imports the file; figures with glowing parts (eyes, a gem) have a `_glow.png` too. Commit them all, with their `.import` files. Godot names these pictures after the file and the image inside it, so the images in a `.glb` should be called `colour` and `glow` (the scripts in `tools/art/` do this). The sculpted figures' pictures are imported as lossy (`compress/mode=1` and `lossy_quality=0.7` in their `.import` files), and the figures without tangents, to keep the download small.
 
 ## Props: `props/`
 

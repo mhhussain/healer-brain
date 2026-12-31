@@ -7,11 +7,12 @@ import numpy as np
 from sdf import (V, box, cap, ell, euler, fn, half, lathe, noise, plate, rot, slab, smoothstep, torus, tube)  # noqa: F401
 
 
-def skirt(J, top, bot, share=0.75, knee=None):
-    """Bone pull for cloth that hangs from the hips over the legs, from z=top down to z=bot."""
+def skirt(J, top, bot, share=0.75, wide=0.23):
+    """Bone pull for cloth that hangs from the hips over the legs, from z=top down to z=bot. Between the
+    legs it goes over from one to the other across `wide` to each side, or a stride would tear at it."""
     def w(p):
         t = np.clip((top - p[:, 2]) / (top - bot), 0, 1) ** 1.2 * share
-        s = smoothstep(-0.10, 0.10, p[:, 0])
+        s = smoothstep(-wide, wide, p[:, 0])
         return {"hips": 1 - t, "upperleg.l": t * s, "upperleg.r": t * (1 - s)}
     return w
 
@@ -32,10 +33,9 @@ def coat_pull(J, top, bot, share=0.75, soft=0.10):
     up, down = spine_pull(J, soft=soft), skirt(J, top, bot, share)
 
     def w(p):
-        a, b = up(p), down(p)
-        k = np.where(p[:, 2] < top, 1.0, 0.0)
-        out = {"spine": a["spine"] * (1 - k), "chest": a["chest"] * (1 - k), "hips": a["hips"] * (1 - k) + b["hips"] * k}
-        out["upperleg.l"], out["upperleg.r"] = b["upperleg.l"] * k, b["upperleg.r"] * k
+        a, b = up(p), down(p)  # what the hips would move, the skirt shares out among hips and legs
+        out = {k: a["hips"] * v for k, v in b.items()}
+        out["spine"], out["chest"] = a["spine"], a["chest"]
         return out
     return w
 

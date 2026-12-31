@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "5346e75363210b2d4ca04f08706ba6e3"
+"md5": "d672124e20937439ae8c1ad395d76287"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/penitent_glow.jpg-456107f69a8c5cca2ffa7e3c8c1
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

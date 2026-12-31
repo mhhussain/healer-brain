@@ -19,6 +19,7 @@ Godot **4.7.2**, GDScript, Compatibility renderer. CI uses the same version (`.g
   - `lineup.gd`: stands the whole cast in two rows playing one clip, for `--write-movie`.
   - `figure_sheet.gd`: one sheet of one figure straight from its `.glb`, near and at the game's angle, in each clip.
   - `fight.gd`: puts the party in front of one of Tollhaven's packs or bosses, for `--write-movie`.
+  - `frame_cost.gd`: fights the same packs in a window and prints draw calls, triangles, memory and time for a frame.
   - `tour.gd`: stands the camera over rooms and spots of a dungeon and saves a picture of each.
   - `voice_manifest.gd`: writes the list of voice lines from the story.
   - `full_save.gd`: writes the save with everything in it (see "A save with everything in it").

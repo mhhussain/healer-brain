@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "17eceb7e6c2538163cdf577899e50767"
+"md5": "c6cd33ed071b4eb8fc5de815735f35d7"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/corrow_glow.jpg-5ba74ba80fe3a7750557f64f30a75
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

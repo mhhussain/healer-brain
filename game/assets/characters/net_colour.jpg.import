@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "61e12dd337d5d39770e799f2c8848f17"
+"md5": "dfc64daa20a24335621049d28caa5041"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/net_colour.jpg-ada2386128a94fc1754ce3c271a2a0
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

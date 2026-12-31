@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "cd2e1a08deaf763f76d1a87fd02529a6"
+"md5": "66e4fd550345119eba294eb14062488b"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/harpooner_colour.jpg-4ee9b8417224fd0542c4b6c2
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

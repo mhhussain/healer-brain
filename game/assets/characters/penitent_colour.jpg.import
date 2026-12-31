@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "115f444a335908feb5595a558e819e58"
+"md5": "8a6c969527d0d83655f9567ca703dcea"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/penitent_colour.jpg-fd7cbe14b96bec59015336a19
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

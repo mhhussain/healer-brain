@@ -119,16 +119,21 @@ func _draw_target(t: Combatant) -> void:
 	Kit.draw_box(self, "plate", Rect2(0, 3, size.x - h * 0.5, h - 6), 14)
 	_face(Rect2(size.x - h, 0, h, h), t.enemy.id if hostile else t.hero.id, edge, t.alive)
 	var w := size.x - h - 17.0
-	Kit.text(self, Vector2(11, 21), t.name, 17, Kit.BONE if t.alive else Kit.GREY, w - 56.0, HORIZONTAL_ALIGNMENT_LEFT)
-	# who it is after: red when that is not the tank
+	# who it is after, at the right: red when that is not the tank. The name makes room for it
+	var room := w
 	if hostile and t.alive and t.engaged:
 		var prey := c.unit(t.target_id)
 		if prey and prey.hero:
 			var on_tank := prey == c.tank()
 			var words := "you" if prey == p else prey.name.split(" ")[-1]
 			var wide := Kit.bold_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			room -= wide + 20.0
 			Kit.text(self, Vector2(11, 20), words, 15, Kit.GREY if on_tank else Kit.RED, w, HORIZONTAL_ALIGNMENT_RIGHT)
 			Kit.draw_glyph(self, "right", Vector2(11 + w - wide - 9, 15), 10, Kit.GREY if on_tank else Kit.RED)
+	var px := 17
+	while px > 13 and Kit.bold_font().get_string_size(t.name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px -= 1
+	Kit.text(self, Vector2(11, 21), t.name, px, Kit.BONE if t.alive else Kit.GREY, room, HORIZONTAL_ALIGNMENT_LEFT)
 	if not t.alive:
 		Kit.text(self, Vector2(11, 20), "at rest", 15, Kit.GREY, w, HORIZONTAL_ALIGNMENT_RIGHT)
 	var r := Rect2(11, 27, w, 15)

@@ -29,10 +29,16 @@ var narrator: Voice
 var music: Music
 var clicks: Sound
 
+## The harbour behind the menus: there whenever there is no run.
+var harbour: Backdrop
+## Where the harbour is looked at from on each screen: see Backdrop.VIEWS.
+const VIEWS := {"title": "title", "opening": "title", "setup": "party", "team": "town", "gear": "far", "settings": "far", "route": "town"}
+
 ## Frames the new run is drawn under the loading card before it starts.
 var warm_frames := 8
 
 var _layer: CanvasLayer
+var _settings_back := Callable()
 var _dice := RandomNumberGenerator.new()
 var _told_opening := false
 # how many levels the run just finished unlocked, for the summary, and the coin it paid
@@ -72,8 +78,14 @@ func _ready() -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is BaseButton and _layer.is_ancestor_of(node):
-		(node as BaseButton).pressed.connect(clicks.play.bind("ui_click"))
+	var button := node as BaseButton
+	if button == null or not _layer.is_ancestor_of(node):
+		return
+	button.pressed.connect(clicks.play.bind("ui_click"))
+	# and ticks, far more quietly, as the pointer comes onto it
+	button.mouse_entered.connect(func() -> void:
+		if not button.disabled:
+			clicks.play("ui_click", -13.0, 1.7))
 
 
 # The music follows the game: quiet on the menus, the run's own loop under a run, lower while
@@ -87,12 +99,53 @@ func _process(_delta: float) -> void:
 
 
 func _show(next: Control, new_state: String) -> void:
+	var fresh := new_state != state
 	for old in _layer.get_children():
 		_layer.remove_child(old)
 		old.queue_free()
 	state = new_state
-	if next:
-		_layer.add_child(next)
+	_show_harbour()
+	if next == null:
+		return
+	_layer.add_child(next)
+	if fresh:
+		next.modulate.a = 0.0
+		create_tween().tween_property(next, "modulate:a", 1.0, 0.22)
+	_focus(next)
+
+
+# The main button of a screen is ready for Enter, and the rest can be reached from it with the
+# arrow keys and Tab. Nothing is lit up for it until a key is used.
+func _focus(on: Control) -> void:
+	for name: String in ["Begin", "Continue", "Start", "Resume", "Chest", "TakeAll", "Next", "Again", "Done", "Back"]:
+		var button := on.find_child(name, true, false) as Button
+		if button and not button.disabled:
+			button.grab_focus(true)
+			return
+
+
+# Puts the harbour behind the menus, or takes it away while there is a run.
+func _show_harbour() -> void:
+	if run != null and is_instance_valid(run) or state == "loading":
+		if harbour and harbour.is_inside_tree():
+			remove_child(harbour)
+		return
+	if harbour == null:
+		harbour = Backdrop.new()
+		harbour.add_to_group("harbour")
+	if not harbour.is_inside_tree():
+		add_child(harbour)
+		move_child(harbour, 0)
+		harbour.camera.make_current()
+	if VIEWS.has(state):
+		if state == "title" or state == "opening":
+			harbour.clear_stage()
+		harbour.look(VIEWS[state])
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(harbour) and not harbour.is_inside_tree():
+		harbour.free()
 
 
 # Called whenever something in the save may have changed.
@@ -109,7 +162,7 @@ func _apply_sound() -> void:
 
 func show_title() -> void:
 	_end_run()
-	_show(Screens.title(show_opening, show_gear.bind(show_title)), "title")
+	_show(Screens.title(show_opening, show_gear.bind(show_title), show_settings.bind("", show_title)), "title")
 
 
 ## The story so far, read aloud, the first time you go on from the title.
@@ -128,7 +181,7 @@ func show_setup() -> void:
 	_end_run()
 	chest = []
 	narrator.hush()
-	_show(Screens.setup(save, _store, start_run, {"route": show_route, "team": show_team, "gear": show_gear.bind(show_setup), "settings": show_settings}), "setup")
+	_show(Screens.setup(save, _store, start_run, {"route": show_route, "team": show_team, "gear": show_gear.bind(show_setup), "settings": show_settings, "title": show_title}), "setup")
 
 
 ## The teams: who goes in and what they wear.
@@ -142,9 +195,14 @@ func show_gear(back: Callable) -> void:
 
 
 ## How to play, the sound, the keys, and keeping the save as a file.
-func show_settings(note := "") -> void:
+## `back` is the screen it was opened from, the start screen unless another is given.
+func show_settings(note := "", back := Callable()) -> void:
+	if back.is_valid():
+		_settings_back = back
+	elif state != "settings":
+		_settings_back = show_setup
 	var team := Teams.in_use(save)
-	_show(Screens.settings(save, team.party[team.slot], _store, show_setup, save_to_file, load_from_file, note), "settings")
+	_show(Screens.settings(save, team.party[team.slot], _store, _settings_back, save_to_file, load_from_file, note), "settings")
 
 
 ## Keeps a copy of the save as a file of text.
@@ -237,7 +295,7 @@ func start_run() -> void:
 	var level := Levels.by_name(_place())
 	Run.chosen_level = save.level
 	Run.route = save.route_for(level)
-	_show(Screens.loading(level.name), "loading")
+	_show(Screens.loading(level.name, level.id if level.id in Levels.DUNGEONS else "abbey", save.level), "loading")
 	_starting += 1
 	var mine := _starting
 	var bar := screen.find_child("Bar", true, false) as ProgressBar
@@ -383,6 +441,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					start_run()
 				else:
 					show_chest()
+			elif code == KEY_ESCAPE and chest.is_empty():
+				show_setup()
+		"chest":
+			# not while there is something left to take
+			if code == KEY_ESCAPE and chest.all(func(e: Dictionary) -> bool: return e.state != ""):
+				show_setup()
+		"setup":
+			if code == KEY_ESCAPE:
+				show_title()
 		"team", "gear", "settings":
 			if code == KEY_ESCAPE and not editing:
 				(screen.find_child("Back", true, false) as Button).pressed.emit()

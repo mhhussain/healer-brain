@@ -271,14 +271,14 @@ func test_a_pull_is_drawn_as_one_outline_round_all_its_packs():
 	var view := map.view
 	var first := view.to_screen(abbey.packs[0].center)
 	var second := view.to_screen(abbey.packs[1].center)
-	var between := view.to_screen(abbey.doors[1].pos)
+	var between := (first + second) / 2.0
 	assert_true(Geometry2D.is_point_in_polygon(first, view.pull_outline(0)))
 	assert_false(Geometry2D.is_point_in_polygon(second, view.pull_outline(0)), "one pack, one shape")
 	click_pack(1)
 	var both := view.pull_outline(0)
 	assert_true(Geometry2D.is_point_in_polygon(first, both))
 	assert_true(Geometry2D.is_point_in_polygon(second, both), "two packs in a pull are inside one shape")
-	assert_true(Geometry2D.is_point_in_polygon(between, both), "which runs across the wall between them")
+	assert_true(Geometry2D.is_point_in_polygon(between, both), "which runs from the one to the other")
 	for post in LevelDef.posts(abbey.packs[1]):
 		assert_true(Geometry2D.is_point_in_polygon(view.to_screen(post), both), "with every enemy inside it")
 	assert_false(Geometry2D.is_point_in_polygon(view.to_screen(abbey.packs[2].center), both))

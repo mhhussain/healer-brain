@@ -14,6 +14,8 @@ Everything here is a starter set: stand-ins from free packs and from a synthesis
   - [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) by rubberduck: `fire_*`, `spell_*`, `strike_1`, `strike_2`, `guard_1`, `death_*`, `stones_*`.
   - [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) by rubberduck: `blow_*`, `boom_*`.
   - [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) and [51 UI sound effects](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) by Kenney: `strike_3`, `ui_click`.
+- Fonts (`ui/fonts/`), both under the SIL Open Font License 1.1, whose text is beside them: [Almendra](https://fonts.google.com/specimen/Almendra) by Ana Sanfelippo and [Alegreya Sans](https://fonts.google.com/specimen/Alegreya+Sans) by Juan Pablo del Peral, Huerta Tipográfica.
+- The interface (`ui/`), apart from the fonts, is Fourfold's own.
 - Every other sound, and all the music (`music/`), is made by `tools/audio/make_audio.py`, to the recipe the first, TypeScript version of the game used.
 
 CC0 asks for nothing; the credit is a courtesy. The figures are recoloured, re-geared and cut down to six clips by `tools/art/make_figures.py`.
@@ -90,6 +92,27 @@ Things that stand in a room. Nothing places them yet.
 | `torch_mounted`, `banner_*` | hung along back walls, for show |
 
 All of them are painted from one image, `dungeon_texture.png`. To swap a piece, save a `.glb` of the same name with one mesh in it that uses the same image; to change the whole look, replace the image. Without the folder the level is drawn as grey boxes on a metre grid (also the `dressed` switch on the `Level` node).
+
+## The interface: `ui/`
+
+Everything the menus and the display during a run are drawn with. The look is "the Harbourmaster's
+table": tarnished brass, slate, leather and chart paper by lamplight. Apart from the fonts it is all
+Fourfold's own, made by the scripts in `tools/art/ui/`, which run on Python with `bpy`, `numpy`,
+`pillow`, `scipy` and `opencv-python-headless`:
+
+| Folder | What | Made by |
+|---|---|---|
+| `ui/icons/` | a painted picture of every ability, effect, trinket, set piece, legendary and kind of weapon and armour | `icons.py <work folder> game/assets/ui/icons [names]` (shapes and light in `icon_kit.py`) |
+| `ui/frames/` | the frames, buttons, bars and rims, drawn at twice the size they are shown | `frames.py game/assets/ui/frames` |
+| `ui/glyphs/` | the small white signs | `glyphs.py game/assets/ui/glyphs` |
+| `ui/portraits/` | a likeness of each hero and enemy, taken from its figure in the game | `game/tests/tools/portraits.gd`, then `portraits.py` (both say how). Take them again when a figure changes |
+| `ui/scene/` | the harbour behind the menus, its light painted into its textures | `harbour.py game <work folder>`; the cloud and the ripples are `noise.py` |
+| `ui/art/` | the two dungeons' pictures and the title | `harbour.py cards <work folder>`, `logo.py` |
+| `ui/fonts/` | Almendra Bold for headings, Alegreya Sans for everything else | see Credits |
+
+New pictures come in with the engine's usual import settings, which are too heavy for the web: run
+`tools/art/ui/import_settings.sh` once and import again. `ui/kit.gd` is the one place that knows
+where each picture is; `tests/test_look.gd` fails if an ability, an item or an enemy has none.
 
 ## Sound effects: `sound/`
 

@@ -7,6 +7,7 @@ Everything here is a starter set: stand-ins from free packs and from a synthesis
 - Figures (`characters/`): KayKit Adventurers and KayKit Skeletons character packs by Kay Lousberg, [kaylousberg.com](https://www.kaylousberg.com). Licence CC0.
 - Fourfold's own sculpted figures: every file in the table under Figures marked **sculpted** is made from scratch for the game by the scripts in `tools/art/sculpt/`, on the KayKit skeleton and with KayKit's CC0 clips (some of them adjusted). No other third-party art is in them.
 - `props/lamp.glb` is made from scratch for the game by `tools/art/shapes/lamp.py`.
+- Tollhaven's harbour town (`town/`): Fourfold's own, models and painted surfaces both, made from scratch by the scripts in `tools/art/town/`. No third-party art is in it.
 - Room pieces (`kit/`): KayKit Dungeon Remastered by Kay Lousberg. Licence CC0.
 
 - Sound effects (`sound/`), all CC0, from OpenGameArt:
@@ -70,13 +71,37 @@ Each `.glb` has a `_colour.png` (`_colour.jpg` for the sculpted ones) beside it,
 
 ## Props: `props/`
 
-Things that stand in a room. Nothing places them yet.
+Things that stand in a room. The lamp marks each of Tollhaven's sanctuaries, dark until its boss is at rest.
 
 | Prop | What |
 |---|---|
 | `lamp.glb` | Sanctuary lamp: carved stone pedestal, brass lantern, teal glass and a candle, 1.2 m tall, two materials (the glass is see-through), no clips |
 
+## Tollhaven: `town/`
+
+The harbour town has its own look, laid by `scripts/town/`. `Town` dresses the level that `LevelBuilder` makes solid, and nothing it adds blocks the way: what looks solid stands against a wall, on a pillar or off the floor. `town_layout.gd` says, as plain tables, what each room's floor, walls, fronts and furniture are and what is out in the water, so moving a barrel is one line.
+
+| File | What |
+|---|---|
+| `common.glb`, `market.glb`, `nets.glb`, `custom.glb`, `yards.glb`, `light.glb` | about 155 models, one mesh each, known by name: quays, walls, house fronts, stalls, boats, wrecks, the lighthouse |
+| `surfaces.png` | sixteen painted surfaces in one sheet, imported as a texture array: planks, cobbles, plaster, shingle and so on |
+| `cutouts.png` | nets, weed and painted signs, with holes |
+| `noise.png` | soft noise for puddles, mist, waves and wear |
+
+The light is worked out in the shaders (`shaders/town/light.gdshaderinc`) rather than by the engine's lights. `TownGround` paints one picture of the town from above, with lamplight, moon shade and nearness to land in it, and every surface reads that, so a hundred lamps cost what one does. `TownWeather` blends each quarter's colours into the next as the party walks, turns the lighthouse's beam (and lays it where the rules say the Keeper's Beam is), and puts the lights out when the Keeper does. `TownMotes` has the embers, smoke, drips, dust and gulls.
+
+To change a model, edit its function in `tools/art/town/` (one file a quarter) and build its set again, then look at it:
+
+```sh
+pip install bpy==5.2.5 numpy pillow
+python tools/art/town/build.py game/assets/town market   # a few seconds a set; no name builds everything
+python tools/art/town/textures.py game/assets/town       # the painted surfaces, about a minute
+godot --headless --path game --import
+xvfb-run -a godot --path game --rendering-driver opengl3 --resolution 1440x810 -s tests/tools/tour.gd -- /tmp/look tollhaven H 100,112,14 show=stall_fish
+```
+
 ## Room pieces: `kit/`
+
 
 `scripts/level_builder.gd` lays each rectangle of floor and wall in a level's description with these pieces, stretched a little so they fit exactly:
 

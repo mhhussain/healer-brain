@@ -34,6 +34,8 @@ const PIECES := ["floor_tile_large", "wall", "barrier", "pillar", "box_large", "
 @export var floor_tint := Color(0.66, 0.74, 0.8)
 
 var def: LevelDef
+## The harbour town's own dressing, for Tollhaven; null anywhere else.
+var town: Town
 
 var _region: NavigationRegion3D
 var _pillars: Array[StaticBody3D] = []
@@ -60,9 +62,15 @@ func build(level: LevelDef) -> void:
 		_kit_mat.roughness = 1.0
 		_floor_mat = _kit_mat.duplicate()
 		_floor_mat.albedo_color = floor_tint
+	# Tollhaven has a look of its own: here its walls and pillars are only made solid
+	if dressed and def.id == "tollhaven" and TownKit.at_hand():
+		town = Town.new()
+		town.name = "Town"
+		add_child(town)
+		town.build(def)
 
 	for f in def.floors:
-		if _lay_floor(f, 0.0):
+		if town or _lay_floor(f, 0.0):
 			continue
 		var slab := BoxMesh.new()
 		slab.size = Vector3(f.size.x, 0.5, f.size.y)
@@ -77,7 +85,7 @@ func build(level: LevelDef) -> void:
 		var box := BoxShape3D.new()
 		box.size = Vector3(r.size.x, w.height, r.size.y)
 		var block: BoxMesh = null
-		if not _raise_wall(r, w.height):
+		if not town and not _raise_wall(r, w.height):
 			block = BoxMesh.new()
 			block.size = box.size
 		_solid(box, block, _wall_mat, Vector3(r.get_center().x, w.height / 2.0, r.get_center().y))
@@ -87,8 +95,8 @@ func build(level: LevelDef) -> void:
 		round.radius = p.r
 		round.height = p.height
 		var column: Mesh = null
-		var stone := _piece("pillar")
-		if stone.is_empty():
+		var stone := _piece("pillar") if town == null else {}
+		if stone.is_empty() and town == null:
 			var drum := CylinderMesh.new()
 			drum.top_radius = p.r
 			drum.bottom_radius = p.r
@@ -104,6 +112,13 @@ func build(level: LevelDef) -> void:
 			look.scale = Vector3(p.r * 1.85 / stone.size.x, p.height / stone.size.y, p.r * 1.85 / stone.size.z)
 			look.position.y = -p.height / 2.0
 			body.add_child(look)
+		if town:
+			var shape: Array = town.pillar_look(_pillars.size())
+			var look := town.single(shape[0])
+			if look:
+				look.position.y = -p.height / 2.0
+				look.rotation.y = deg_to_rad(shape[1])
+				body.add_child(look)
 		body.set_meta("pillar", _pillars.size())
 		_pillars.append(body)
 
@@ -133,7 +148,11 @@ func _bar(gate: int) -> void:
 		block = BoxMesh.new()
 		block.size = box.size
 	var body := _solid(box, block, _wall_mat, Vector3(r.get_center().x, tall / 2.0, r.get_center().y))
-	if not piece.is_empty():
+	var leaves := town.single("mole_gate") if town else null
+	if leaves:
+		leaves.position.y = -tall / 2.0
+		body.add_child(leaves)
+	elif not piece.is_empty():
 		# drawn by the same means as every wall, so no new shader, and hung on the barrier so
 		# that it goes when the barrier does
 		var before := get_child_count()
@@ -151,6 +170,8 @@ func open_gate(gate: int) -> void:
 	if body:
 		_gates.erase(gate)
 		body.queue_free()
+		if town:
+			town.open_gate(gate)
 
 
 func gate_shut(gate: int) -> bool:
@@ -164,7 +185,10 @@ static func piece_files() -> Array[String]:
 	var files: Array[String] = [KIT + "dungeon_texture.png"]
 	for piece: String in PIECES:
 		files.append(KIT + piece + ".glb")
-	return files.filter(func(path: String) -> bool: return ResourceLoader.exists(path))
+	files = files.filter(func(path: String) -> bool: return ResourceLoader.exists(path))
+	if Run.place == "tollhaven":
+		files.append_array(TownKit.files())
+	return files
 
 
 ## One of each room piece, drawn singly at that spot, to be freed a few frames later. See
@@ -184,6 +208,8 @@ func warm_up(at: Vector3) -> Array[Node]:
 		made.append(one)
 		_copies(piece, [Transform3D(Basis.from_scale(Vector3.ONE * 0.01), at)])
 		made.append(get_child(get_child_count() - 1))
+	if town:
+		made.append_array(town.warm_up(at))
 	return made
 
 

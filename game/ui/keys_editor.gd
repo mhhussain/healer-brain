@@ -36,21 +36,25 @@ func _build(note := "") -> void:
 	var grid := GridContainer.new()
 	grid.name = "Grid"
 	grid.columns = 5 if healer else 4
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 4)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 6)
 	for head: String in ["", "Key", "Second key", "Mouse button"] + (["Click on a party frame"] if healer else []):
-		grid.add_child(Kit.label(head, 11, Kit.GREY))
+		grid.add_child(Kit.label(head, 15, Kit.GREY))
 	for ab in def.abilities:
-		var name_label := Kit.label(ab.name, 13)
-		name_label.tooltip_text = ab.desc
-		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
-		grid.add_child(name_label)
+		var named := Kit.hbox(10)
+		named.add_child(Picture.of_ability(def, ab, 42))
+		var name_label := Kit.label(ab.name, 17, def.color.lightened(0.25), true)
+		name_label.custom_minimum_size.x = 150
+		named.add_child(name_label)
+		grid.add_child(named)
 		for slot in 2:
 			var code: int = save.keys[hero_id][ab.id][slot]
 			var waiting: bool = _waiting.get("ab") == ab.id and _waiting.get("slot") == slot
-			var b := Kit.button("…" if waiting else Bindings.key_name(code) if code != 0 else "—", _wait.bind(ab.id, slot), 13)
+			var b := Kit.button("…" if waiting else Bindings.key_name(code) if code != 0 else "—", _wait.bind(ab.id, slot), 17)
 			b.name = "%s_%d" % [ab.id, slot]
-			b.custom_minimum_size.x = 64
+			if waiting:
+				b.theme_type_variation = "Lit"
+			b.custom_minimum_size.x = 96
 			grid.add_child(b)
 		var mouse := OptionButton.new()
 		mouse.name = ab.id + "_mouse"
@@ -78,26 +82,32 @@ func _build(note := "") -> void:
 				grid.add_child(Control.new())
 	for slot in 3:
 		var word: String = Items.SLOT_NAMES[Items.SLOTS[slot]]
-		var gear_label := Kit.label("%s (gear)" % word, 13)
+		var worn := Kit.hbox(10)
+		var sign := Kit.sign_of(Items.SLOTS[slot], 26, Kit.GOLD)
+		sign.custom_minimum_size = Vector2(42, 42)
+		sign.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		worn.add_child(sign)
+		var gear_label := Kit.label("%s you wear" % word, 17, Kit.BONE, true)
 		gear_label.tooltip_text = "Uses what you wear as your %s, if it is something that is pressed." % word.to_lower()
 		gear_label.mouse_filter = Control.MOUSE_FILTER_STOP
-		grid.add_child(gear_label)
+		worn.add_child(gear_label)
+		grid.add_child(worn)
 		var code: int = save.gear_keys[slot]
-		var b := Kit.button("…" if _waiting.get("gear", -1) == slot else Bindings.key_name(code) if code != 0 else "—", _wait_gear.bind(slot), 13)
+		var b := Kit.button("…" if _waiting.get("gear", -1) == slot else Bindings.key_name(code) if code != 0 else "—", _wait_gear.bind(slot), 17)
 		b.name = "gear_%d" % slot
-		b.custom_minimum_size.x = 64
+		b.custom_minimum_size.x = 96
 		grid.add_child(b)
 		for filler in grid.columns - 2:
 			grid.add_child(Control.new())
 	add_child(grid)
-	_note = Kit.label(note if note != "" else PROMPT if not _waiting.is_empty() else "A key or button does one thing: binding it here takes it from where it was.", 12,
+	_note = Kit.label(note if note != "" else PROMPT if not _waiting.is_empty() else "A key or button does one thing: binding it here takes it from where it was.", 16,
 		Kit.RED if note != "" else Kit.GOLD if not _waiting.is_empty() else Kit.GREY)
 	_note.name = "Note"
 	add_child(_note)
 	var reset := Kit.button("Back to the usual keys", func() -> void:
 		Bindings.reset(save, hero_id)
 		Bindings.reset_gear(save)
-		_done(), 12)
+		_done(), 16, "reset")
 	reset.name = "Reset"
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add_child(reset)

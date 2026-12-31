@@ -565,10 +565,16 @@ func test_the_start_screen_has_the_dungeon_the_team_and_the_route_side_by_side()
 	for part: String in ["Levels", "Crew", "Route"]:
 		assert_not_null(now.call().find_child(part, true, false), part)
 	assert_null(now.call().find_child("Level5", true, false), "only unlocked levels are offered")
+	assert_true((now.call().find_child("Locked5", true, false) as Button).disabled, "the rest are shown, shut")
 	(now.call().find_child("Level2", true, false) as Button).pressed.emit()
 	assert_eq(save.level, 2)
-	assert_string_contains((now.call().find_child("Record", true, false) as Label).text, "10:00, by Hale Dunmarrow, Sister Wren, %s and %s (you as %s)" % [Heroes.by_id("duelist").name, Heroes.by_id("ranger").name, Heroes.by_id("ranger").name])
-	assert_string_contains((now.call().find_child("Hero3", true, false) as Label).text, "(you)")
+	var record := now.call().find_child("Record", true, false) as Label
+	assert_string_contains(record.text, "10:00")
+	assert_string_contains(record.tooltip_text, "10:00, by Hale Dunmarrow, Sister Wren, %s and %s (you as %s)" % [Heroes.by_id("duelist").name, Heroes.by_id("ranger").name, Heroes.by_id("ranger").name])
+	assert_true((now.call().find_child("Plate3", true, false) as Control).is_ancestor_of(now.call().find_child("You", true, false)), "yours is marked")
+	(now.call().find_child("Play1", true, false) as Button).pressed.emit()
+	assert_true((now.call().find_child("Plate1", true, false) as Control).is_ancestor_of(now.call().find_child("You", true, false)), "and another can be taken up")
+	(now.call().find_child("Play3", true, false) as Button).pressed.emit()
 	assert_eq((now.call().find_child("TeamPick", true, false) as OptionButton).item_count, 1)
 	for name: String in ["Plan", "Team", "Gear", "Settings", "Start"]:
 		(now.call().find_child(name, true, false) as Button).pressed.emit()
@@ -627,8 +633,13 @@ func test_the_inventory_asks_before_an_item_is_thrown_out():
 	var now := func() -> Control: return holder.get_child(holder.get_child_count() - 1)
 	assert_string_contains((now.call().find_child("Room", true, false) as Label).text, "9 of 60")
 	assert_string_contains((now.call().find_child("Room", true, false) as Label).text, "Gear level 8.5")
-	assert_eq(now.call().find_child("Items", true, false).get_child_count(), 9 * 5)
+	assert_eq(now.call().find_child("Items", true, false).find_children("Tile*", "", true, false).size(), 9, "a tile for each thing owned")
 	var best: Dictionary = Items.of_slot(save.items, "weapon")[0]
+	var worst: Dictionary = Items.of_slot(save.items, "armour")[-1]
+	(now.call().find_child("Tile%d" % worst.id, true, false) as BaseButton).pressed.emit()
+	assert_not_null(now.call().find_child("Out%d" % worst.id, true, false), "what is picked is shown close to")
+	assert_null(now.call().find_child("Out%d" % best.id, true, false), "and nothing else is")
+	(now.call().find_child("Tile%d" % best.id, true, false) as BaseButton).pressed.emit()
 	(now.call().find_child("Out%d" % best.id, true, false) as Button).pressed.emit()
 	assert_eq(save.items.size(), 9, "the first press only asks")
 	assert_string_contains((now.call().find_child("Out%d" % best.id, true, false) as Button).text, "Worn in Team 1")

@@ -792,6 +792,8 @@ func test_the_inventory_has_the_shop_and_sells():
 	var button := func(name: String) -> Button: return now.call().find_child(name, true, false) as Button
 	assert_eq((now.call().find_child("Coin", true, false) as Label).text, "450 coin")
 	assert_string_contains((now.call().find_child("Shop", true, false).get_child(0) as Label).text, "200 coin")
+	var pick := func(id: int) -> void: (now.call().find_child("Tile%d" % id, true, false) as BaseButton).pressed.emit()
+	pick.call(3)
 	assert_null(button.call("Out3"), "a legendary has no price")
 	button.call("Gamble_trinket").pressed.emit()
 	assert_eq(save.coin, 250)
@@ -803,10 +805,12 @@ func test_the_inventory_has_the_shop_and_sells():
 	assert_true(button.call("Gamble_weapon").disabled, "not enough left")
 	assert_eq(changes[0], 2)
 	# a common thing no team of yours wears goes at one press; a rare one asks first
+	pick.call(1)
 	assert_eq(button.call("Out1").text, "Sell for 12")
 	button.call("Out1").pressed.emit()
 	assert_eq(save.coin, 62)
 	assert_null(button.call("Out1"))
+	pick.call(2)
 	button.call("Out2").pressed.emit()
 	assert_eq(save.coin, 62, "the first press only asks")
 	assert_string_contains(button.call("Out2").text, "Sure?")

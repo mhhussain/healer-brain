@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "23a1ed238d89cf6e1139836b09eaa57e"
+"md5": "ae73ae0e9eea61c5dfec0b543c0243f4"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/hask_colour.jpg-393fe7dbb54e1a7b7cd7f0e6d214a
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

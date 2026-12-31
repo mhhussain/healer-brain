@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "1d75096142f88afa2f9f8d00a105ce2b"
+"md5": "575e1399930adade13752894aa209116"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/lamplighter_glow.jpg-0176f23ef238c26f22697523
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

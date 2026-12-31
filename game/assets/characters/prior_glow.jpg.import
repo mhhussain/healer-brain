@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d10b9f645d84a2334d8e7a770065794d"
+"md5": "4e464de93265a016cbb93617a4f15fa1"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/prior_glow.jpg-7d18d09ceb1f4cd80cd5e033d63a0a
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

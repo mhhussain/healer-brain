@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "8622690fa6a84a1e7b69e0c6a72cd87d"
+"md5": "3453bddade3a777b23afac6f7573879b"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/garrow_glow.jpg-181d1be4b59f283199ce5ffce41d1
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

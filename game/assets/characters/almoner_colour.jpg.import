@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2435e70a87e978844c55e5d4da56fbb9"
+"md5": "2b4dd6216538e55cd0c8480ea80eee04"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/almoner_colour.jpg-002a6e111bb928b78782411a92
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

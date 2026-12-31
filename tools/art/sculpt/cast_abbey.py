@@ -427,8 +427,9 @@ def prior(rig):
         gold=Mat("#d9a63f", lo="#6b3f26", hi="#ffe690", alt="#4e9a87", alt_amt=0.14, edge=0.9, edge_col="#fff3bd", blotch=0.4), inner=Mat("#7a5a2a"),
         cloth=Mat("#23434a", lo="#0c1b27", hi="#67a09a", blotch=0.5, edge=0.4, fn=bell), beard=Mat("#9fb0a4", lo="#41595d", hi="#dfe8d8", grain=(45, 45, 7, 0.5), edge=0.3))
     s.lean = {"chest": (3, 0, 0), "head": (-5, 0, 0)}
-    s.clips = {"idle": "Idle", "run": "Walking_A", "attack": "2H_Melee_Attack_Slice", "cast": "Spellcast_Raise", "fall": "Death_A"}
+    s.clips = {"idle": "Idle", "run": "Walking_A", "attack": "2H_Melee_Attack_Stab", "cast": "Spellcast_Raise", "fall": "Death_A"}
     s.rates = {"run": 1.25}
+    s.turn_in = {"attack": -90}
     b = Clay("body", 0.0095, 2600)
     habit(b, J, "habit", waist=0.68, r=(0.360, 0.255, 0.285), seed=3)
     b.wrap(slab((0, 0, 0.700), (0, 0, 1), 0.070), 0.018, "gold", r=0.006)

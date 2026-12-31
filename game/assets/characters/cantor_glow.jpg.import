@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b4be2a65be79d043eacb241df0192dfc"
+"md5": "eff97a394e8867f6ff74432090aaaa92"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/cantor_glow.jpg-b2085af03a7b09a34e6c79bbd68a5
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

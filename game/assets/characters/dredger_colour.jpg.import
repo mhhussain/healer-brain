@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4b3b0f51a572bb6de7d58c31dbf7792d"
+"md5": "90c7e347557475128e7978bc9acf6390"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/dredger_colour.jpg-7ed7e539e91bf3b27bd21c37f4
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

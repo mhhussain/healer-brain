@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c13e7c6af03748298e8466fdaab75544"
+"md5": "132b15c930fa4278a6325cdde33637c6"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/almoner_glow.jpg-c57b242c15879d72b99d0ae8c225
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "1ee88d62640e4360a8baf96d0c3360a2"
+"md5": "88cc1f94ebf12aab36a421ed61a64dd1"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/keeper_colour.jpg-6ea646454b3aacc8ab2f9f0f591
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

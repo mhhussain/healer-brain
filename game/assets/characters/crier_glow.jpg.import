@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f04a901af77bf38b5a23ac45678f022d"
+"md5": "f57720e80a94a9fd581e57693ba5f878"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/crier_glow.jpg-e452b9040b8823aeadf458c7234233
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

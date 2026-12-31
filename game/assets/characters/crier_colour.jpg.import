@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "5c6a6526776408d66264874da147e633"
+"md5": "e349aced3a73e20fc6d32c6f48c2fb33"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/crier_colour.jpg-46a28733f3d647fb34e2f81e8f4a
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

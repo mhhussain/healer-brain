@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b62fbff3f0ef7841f29eb4626582d8bf"
+"md5": "a4eea3a8091b1e80626fb89be6b4e44a"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/porter_colour.jpg-980c799c363c5e2289f1c086e59
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 from body import *  # noqa: F401,F403
-from build import LEFT, RIGHT, STAFF, Spec  # noqa: F401
+from build import LEFT, RIGHT, STAFF, Spec, _wave  # noqa: F401
 from paint import Mat, _mix, rgb
 from sdf import Clay, V, box, cap, ell, euler, fn, half, lathe, noise, plate, slab, smoothstep, torus, tube
 
@@ -68,7 +68,7 @@ def hask(rig):
                  "head": {"by": (0, -0.075, -0.015)}})
     J = rig.J
     s = Spec("hask", 3.4, 1.70)
-    s.tex = 1024
+    s.tex = 768
     s.mats = {
         "skin": drowned_skin("#8fb39a"), "skin_dk": drowned_skin("#5d8478"),
         "eye": Mat("#dffff6", glow="#5fe3d0"), "mouth": Mat("#1d2b30"),
@@ -242,7 +242,7 @@ def corrow(rig):
                  "chest": (1, 1, 1.08), "head": {"by": (0, -0.035, 0.03)}})
     J = rig.J
     s = Spec("corrow", 3.45, 1.90)
-    s.tex = 1024
+    s.tex = 768
     braid = rgb("#e9bf62")
 
     def coat_fn(p, n, c):
@@ -265,7 +265,7 @@ def corrow(rig):
         "barnacle": Mat(**BARN), "barnacle_dk": Mat("#39423f"),
     }
     s.lean = {"spine": (-4, 0, 0), "chest": (2, 0, 0), "head": (-9, 0, 0)}
-    s.clips = {"idle": "Unarmed_Idle", "run": "Walking_A", "attack": "2H_Melee_Attack_Chop", "cast": ("2H_Melee_Attack_Chop", 0.36, 2.4), "fall": "Death_A"}
+    s.clips = {"idle": "Unarmed_Idle", "run": "Walking_A", "attack": "2H_Melee_Attack_Chop", "cast": ("2H_Melee_Attack_Chop", 0.36, 3.0), "fall": "Death_A"}
     hz = J["hips"][2]
 
     b = Clay("body", 0.0090, 2400)
@@ -436,7 +436,7 @@ def garrow(rig):
                  "head": {"by": (0, -0.130, -0.055)}, "upperleg.*": {"by": (0.03, 0, 0)}})
     J = rig.J
     s = Spec("garrow", 3.5, 1.66)
-    s.tex = 1024
+    s.tex = 768
     tar = rgb("#1b1a20")
 
     def tarred(p, n, c):  # hands and forearms black with pitch
@@ -592,7 +592,7 @@ def keeper(rig):
                  "head": {"by": (0, 0.0, 0.02)}})
     J = rig.J
     s = Spec("keeper", 3.75, 2.06)
-    s.tex = 1024
+    s.tex = 768
     hz = J["hips"][2]
 
     def bands(p, n, c):  # a lighthouse's red bands, over courses of stone
@@ -626,7 +626,16 @@ def keeper(rig):
         "barnacle": Mat(**BARN), "barnacle_dk": Mat("#39423f"), "weed": Mat("#3e6b52", lo="#12302f", hi="#7fae72"),
     }
     s.lean = {"head": (3, 0, 0)}
-    s.clips = {"idle": "Idle", "run": "Walking_A", "attack": "2H_Melee_Attack_Slice", "cast": "Spellcast_Raise", "fall": "Death_A"}
+    s.clips = {"idle": "Idle", "run": "Walking_A", "attack": "2H_Melee_Attack_Chop", "cast": ("Spellcast_Raise", 0.42, 5.5), "fall": "Death_A"}
+    s.turn_in = {"attack": -90}
+    # through his long casts the lamp turns, as a lighthouse's does, and the pole climbs
+    s.strain = {
+        "spine": lambda t, k: (-4 * k + 3.5 * _wave(t, 2.2), 4.5 * _wave(t, 4.4), 0),
+        "chest": lambda t, k: (-5 * k + 1.0 * k * _wave(t, 0.2), 0, 7 * _wave(t, 4.4, 0.1)),
+        "head": lambda t, k: (0, 0, 28 * _wave(t, 2.6)),
+        "upperarm.r": lambda t, k: (-14 * k + 7 * _wave(t, 1.1), 0, 0),
+        "upperarm.l": lambda t, k: (-12 * k, 0, 10 * _wave(t, 2.2)),
+    }
 
     # the robe: a lighthouse in cloth
     pull = coat_pull(J, hz + 0.05, 0.05, 0.6)

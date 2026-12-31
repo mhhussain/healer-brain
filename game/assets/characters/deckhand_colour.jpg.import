@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "0ebf06ba3cdcea9773d44d4f2934ed45"
+"md5": "bf0a4b3d901452b0a606ccd88597ab1a"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/deckhand_colour.jpg-e99c92a100aacec7d833ee475
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

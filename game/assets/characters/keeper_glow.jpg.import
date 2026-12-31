@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "27068d283fdf8e9fbb1cff338298630e"
+"md5": "569167723c4c65c0c7fed0927f9ad52b"
 }
 
 [deps]
@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/keeper_glow.jpg-599a906da6a9faa376028d7d0aecb
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

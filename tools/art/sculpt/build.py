@@ -24,6 +24,9 @@ BONES = ["root", "hips", "spine", "chest", "head"] + [b + s for s in (".l", ".r"
     "upperarm", "lowerarm", "wrist", "hand", "handslot", "upperleg", "lowerleg", "foot", "toes")]
 CLIPS = {"idle": "Idle", "run": "Running_A", "attack": "1H_Melee_Attack_Chop", "cast": "Spellcasting", "hit": "Hit_A", "fall": "Death_A"}
 LOOPS = ("idle", "run", "cast")
+# How many of the triangles a cast_*.py asks for are kept. The game is downloaded, and its figures are
+# seen a hand high at most; faces keep more.
+THIN = 0.72
 
 # How a held thing sits in the hand: its own Z runs up its shaft and out of the top of the fist, and
 # its own -Y is the way the knuckles point.
@@ -31,6 +34,22 @@ RIGHT = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0.033), (0, 1, 0, 0), (0, 0, 0, 1)))
 LEFT = Matrix(((1, 0, 0, 0), (0, 0, 1, 0.017), (0, -1, 0, 0), (0, 0, 0, 1)))
 SHIELD = Matrix(((1, 0, 0, 0), (0, 0, 1, 0.017), (0, -1, 0, 0.156), (0, 0, 0, 1)))
 STAFF = Matrix.Rotation(math.radians(90), 4, "Z") @ RIGHT
+
+
+
+def _wave(t, every, late=0.0):
+    return math.sin(2 * math.pi * (t / every - late))
+
+
+# A blow drawn back is never still: he leans back into it, shifts from side to side, and shakes more
+# the longer he holds it.
+STRAIN = {
+    "spine": lambda t, k: (-3 * k + 4.0 * _wave(t, 1.5), 5.0 * _wave(t, 3.0), 0),
+    "chest": lambda t, k: (-4 - 5 * k + 4.0 * _wave(t, 1.5, 0.12) + 1.3 * k * _wave(t, 0.21), 0, 8.0 * _wave(t, 3.0, 0.15)),
+    "head": lambda t, k: (4 - 2.0 * _wave(t, 1.5, 0.3), 0, -8.0 * _wave(t, 3.0, 0.25)),
+    "upperarm.r": lambda t, k: (7.0 * _wave(t, 1.5, 0.25) + 1.5 * k * _wave(t, 0.19), 0, 0),
+    "upperarm.l": lambda t, k: (8.0 * _wave(t, 1.5, 0.35), 0, 0),
+}
 
 
 class Spec:
@@ -46,6 +65,9 @@ class Spec:
         self.rates = {}         # game's clip name -> played this much faster
         self.lean = {}          # bone -> (rx, ry, rz) added to every clip; or per clip {clip: {...}}
         self.lean_in = {}
+        self.strain = STRAIN    # how a held blow moves while it is held: bone -> fn(seconds, 0 to 1) -> degrees
+        self.sway = {}          # the same, laid over other clips: clip -> {bone: function}
+        self.turn_in = {}       # clip -> degrees the right hand turns what it holds, out of the staff grip
         self.own = {}           # clips made by hand: name -> (frames, {bone: function})
         self.extra = []         # hanging things: dict(name, parent, head, tail, stiff, damp, weight)
         self.tex = 512
@@ -172,12 +194,15 @@ def clips_of(rig, spec):
             n = int(held[1] * FPS)
             for b in s:
                 s[b] = [s[b][min(i, top)] for i in range(n + 1)]
-            # he strains against its weight
-            R = rest["chest"].to_3x3()
+            _strain(s, rest, n, top, spec.strain)
+        if ours in spec.turn_in:  # a pole carried upright is swung round to strike with its head
+            n = len(s["root"]) - 1
             for i in range(n + 1):
-                k = min(max((i - top) / 8, 0), 1) * min((n - i) / 6 + 0.2, 1)
-                D = Euler((math.radians(-7 * k + 1.2 * k * math.sin(i * 0.9)), 0, math.radians(1.0 * k * math.sin(i * 0.63)))).to_matrix()
-                s["chest"][i] = (R.inverted() @ D @ R).to_4x4() @ s["chest"][i]
+                u = max(0.0, min(i / 5, (n - i) / 9, 1.0))
+                s["handslot.r"][i] = s["handslot.r"][i] @ Matrix.Rotation(math.radians(spec.turn_in[ours] * u * u * (3 - 2 * u)), 4, "Z")
+        if ours in spec.sway:
+            n = len(s["root"]) - 1
+            _strain(s, rest, n, 0, spec.sway[ours], loop=True)
         lean = dict(spec.lean)
         lean.update(spec.lean_in.get(ours, {}))
         if ours in spec.own:  # a clip made by hand: {bone: fn(t from 0 to 1) -> 4x4 matrix}
@@ -197,6 +222,16 @@ def clips_of(rig, spec):
         done[ours] = s
     rig.ob.animation_data.action = None
     return done
+
+
+def _strain(s, rest, n, top, how, loop=False):
+    """Lays a figure's own small movements over a clip, coming in as the wind-up ends."""
+    for b, f in how.items():
+        R = rest[b].to_3x3()
+        for i in range(n + 1):
+            k = 1.0 if loop else min(max((i - top) / 10, 0), 1)
+            D = Euler([math.radians(a * k) for a in f(i / FPS, i / n)]).to_matrix()
+            s[b][i] = (R.inverted() @ D @ R).to_4x4() @ s[b][i]
 
 
 def _sides(lean):
@@ -365,7 +400,7 @@ def corner_normals(piece, v, f):
         left = list(order[a:b])
         while left:
             seed = max(left, key=lambda c: weight[c])
-            grp = [c for c in left if c == seed or n[c] @ n[seed] > 0.80]
+            grp = [c for c in left if c == seed or n[c] @ n[seed] > 0.68]
             m = (n[grp] * weight[grp, None]).sum(0)
             m /= max(np.linalg.norm(m), 1e-9)
             out[grp] = m
@@ -380,7 +415,7 @@ def sculpt(spec):
     done = []
     for pc in spec.pieces:
         ver, fac = pc.march()
-        v, f = thin_out(pc.name, ver, fac, pc.tris)
+        v, f = thin_out(pc.name, ver, fac, int(pc.tris * (0.86 if pc.name == "head" else THIN)))
         done.append(dict(piece=pc, v=v, f=f, dense=len(fac)))
     for a in done:  # what is buried inside another piece is never seen
         if a["piece"].solo or a["piece"].frame is not None:
@@ -426,21 +461,21 @@ def unwrap(done, size):
     off = np.concatenate([np.full(len(a["v"]), 10.0 * i) for i, a in enumerate(done)])
     v = v + np.stack([off, off * 0, off * 0], 1).astype(np.float32)
     tpu = 0
-    for _ in range(12):
+    for _ in range(30):
         at = xatlas.Atlas()
         at.add_mesh(v, f, n)
         co, po = xatlas.ChartOptions(), xatlas.PackOptions()
         co.max_iterations = 3
-        co.max_cost = 3.0
-        co.normal_deviation_weight = 1.6
-        po.padding = 3
+        co.max_cost = 6.0
+        co.normal_deviation_weight = 1.2
+        po.padding = 2
         po.resolution = size
         po.texels_per_unit = tpu
         po.bilinear = True
         at.generate(co, po)
         if at.atlas_count == 1 and max(at.width, at.height) <= size:
             break
-        tpu = at.texels_per_unit * 0.95
+        tpu = at.texels_per_unit * 0.97
     vm, fi, uv = at[0]
     uv = uv * np.array([at.width, at.height]) / size
     return vm, fi.astype(np.int64), uv.astype(np.float64), at.utilization
@@ -599,7 +634,7 @@ def build(spec, rig, out):
     gp = None
     if glo.max() > 0.02:
         gp = os.path.join(tmp, "glow.jpg")
-        save_image(glo[::2, ::2] if spec.tex > 256 else glo, gp, 88)
+        save_image(glo[::3, ::3] if spec.tex > 512 else glo[::2, ::2], gp, 88)
 
     # held things are moved into the hand
     V_, W_, F_, N_ = [], [], [], []

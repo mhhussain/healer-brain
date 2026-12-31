@@ -262,10 +262,11 @@ static func _leaf(name: String, inside: Array) -> Control:
 ## says how the last went. Loading asks first, since it replaces everything: `asking` is whether
 ## it is asking now. `leaf` is the page to open on.
 static func settings(save: SaveData, hero_id: String, on_change: Callable, on_back: Callable, on_save_file := Callable(), on_load_file := Callable(), note := "", asking := false, leaf := 0) -> Control:
-	var root := Kit.page("Settings", on_back)
+	var root := Kit.page("Settings", on_back, 0.45, [], 190)
 	root.name = "Settings"
 	var tabs := TabContainer.new()
 	tabs.name = "Tabs"
+	tabs.add_theme_stylebox_override("panel", Kit.box("panel", 36, [36.0, 30.0, 36.0, 28.0], true))
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_child(_leaf("How to play", [_how_to_play()]))
 

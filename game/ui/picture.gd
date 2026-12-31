@@ -16,6 +16,9 @@ var corner := ""
 ## A sign shown faintly when there is no picture.
 var blank := ""
 var chosen := false
+## A small likeness in the upper right corner: who has it on.
+var badge: Texture2D
+var badge_color := Color.WHITE
 ## Makes what is shown when the pointer rests here: func() -> Control.
 var tip := Callable()
 
@@ -94,6 +97,9 @@ func _draw() -> void:
 	if corner != "":
 		var px := clampi(int(size.x * 0.27), 13, 20)
 		Kit.text(self, Vector2(0, size.y - px * 0.38), corner, px, Color.WHITE, size.x - px * 0.42, HORIZONTAL_ALIGNMENT_RIGHT, Kit.heavy_font(), 5)
+	if badge:
+		var w := size.x * 0.4
+		draw_on(self, Rect2(size.x - w * 0.86, -w * 0.14, w, w), badge, badge_color, Color(0, 0, 0, 0), true)
 	var lit := focus_mode != FOCUS_NONE and (is_hovered() or has_focus(true))
 	if chosen or lit:
 		var r := Rect2(Vector2.ZERO, size).grow(1.0)

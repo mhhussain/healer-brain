@@ -232,6 +232,14 @@ static func theme() -> Theme:
 	t.set_type_variation("CardOn", "Card")
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		t.set_stylebox(state, "CardOn", box("card_on", 14, 10.0))
+	t.set_stylebox("panel", "Card", box("plate", 14, [14.0, 14.0, 14.0, 12.0]))
+	t.set_stylebox("panel", "CardOn", box("card_on", 14, [14.0, 14.0, 14.0, 12.0]))
+	# a choice in a tight place: no plate until it is pointed at
+	t.set_type_variation("BareOption", "OptionButton")
+	t.set_stylebox("normal", "BareOption", _empty([4.0, 6.0, 24.0, 6.0]))
+	t.set_stylebox("disabled", "BareOption", _empty([4.0, 6.0, 4.0, 6.0]))
+	for state: String in ["hover", "pressed", "hover_pressed"]:
+		t.set_stylebox(state, "BareOption", box("field", 14, [4.0, 6.0, 24.0, 6.0]))
 	# the round counters levels are chosen with
 	for pair: Array in [["Counter", "counter"], ["CounterOn", "counter_on"]]:
 		t.set_type_variation(pair[0], "Button")
@@ -265,7 +273,11 @@ static func theme() -> Theme:
 	t.set_type_variation("Leather", "PanelContainer")
 	t.set_stylebox("panel", "Leather", box("panel_leather", 36, 28.0, true))
 	t.set_type_variation("Paper", "PanelContainer")
-	t.set_stylebox("panel", "Paper", box("paper", 36, [34.0, 26.0, 34.0, 28.0], true))
+	var sheet := StyleBoxTexture.new()
+	sheet.texture = tex("art/sheet.png")
+	for pair: Array in [[SIDE_LEFT, 40.0], [SIDE_TOP, 34.0], [SIDE_RIGHT, 40.0], [SIDE_BOTTOM, 36.0]]:
+		sheet.set_content_margin(pair[0], pair[1])
+	t.set_stylebox("panel", "Paper", sheet)
 	t.set_type_variation("Plate", "PanelContainer")
 	t.set_stylebox("panel", "Plate", box("plate", 14, [14.0, 10.0, 14.0, 10.0]))
 	t.set_type_variation("Inset", "PanelContainer")
@@ -512,8 +524,8 @@ static func panel_of(screen_root: Control) -> PanelContainer:
 
 
 ## A screen that fills the window: its name across the top with the way back on the left, `tools` on
-## the right, and under them whatever is put in the box called "Body".
-static func page(words: String, on_back: Callable, dim := 0.45, tools: Array = []) -> Control:
+## the right, and under them whatever is put in the box called "Body". `inset` draws its sides in.
+static func page(words: String, on_back: Callable, dim := 0.45, tools: Array = [], inset := 0) -> Control:
 	var root := Control.new()
 	root.theme = theme()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -522,7 +534,7 @@ static func page(words: String, on_back: Callable, dim := 0.45, tools: Array = [
 	edge.name = "Edge"
 	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right"]:
-		edge.add_theme_constant_override("margin_" + side, 30)
+		edge.add_theme_constant_override("margin_" + side, 30 + inset)
 	edge.add_theme_constant_override("margin_top", 18)
 	edge.add_theme_constant_override("margin_bottom", 20)
 	root.add_child(edge)

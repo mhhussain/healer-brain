@@ -45,6 +45,8 @@ const WORDS := Color("4f3a26")
 const PACK_REACH := 5.4
 const MAX_ZOOM := 26.0
 const MARKER := 14.0
+## How wide the key is, down the left of the full chart.
+const KEY := 262.0
 ## Metres between the rows of a folded dungeon.
 const FOLD_GAP := 9.0
 
@@ -154,13 +156,14 @@ func fit() -> void:
 	if def == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var all := laid()
-	var spare := Vector2(6, 6) if small else Vector2(110, 130)
+	var beside := 0.0 if small else KEY + 26.0
+	var spare := Vector2(6, 6) if small else Vector2(beside + 26.0, 130)
 	_fit = minf((size.x - spare.x) / all.size.x, (size.y - spare.y) / all.size.y)
 	zoom = clampf(_fit, 0.5, MAX_ZOOM)
 	centre = all.get_center()
 	if not small:
-		# with room to spare at the sides, the map sits to the right, clear of the key
-		centre.x -= clampf((size.x - 60.0 - all.size.x * zoom) / 2.0, 0.0, 120.0) / zoom
+		# the map keeps clear of the key down the left
+		centre.x -= beside / 2.0 / zoom
 	queue_redraw()
 
 
@@ -650,7 +653,7 @@ func _draw_key() -> void:
 		lines.append(["*patrol", "A patrol's round"])
 	for gate in def.gates:
 		lines.append(["*gate", "Shut until %d bosses rest" % gate.packs.size()])
-	var r := Rect2(16, 16, 262, lines.size() * 26.0 + 22.0)
+	var r := Rect2(16, 16, KEY, lines.size() * 26.0 + 22.0)
 	Kit.draw_box(self, "tooltip", r, 15)
 	var y := r.position.y + 24.0
 	for line: Array in lines:

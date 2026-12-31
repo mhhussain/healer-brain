@@ -107,7 +107,8 @@ Fourfold's own, made by the scripts in `tools/art/ui/`, which run on Python with
 | `ui/glyphs/` | the small white signs | `glyphs.py game/assets/ui/glyphs` |
 | `ui/portraits/` | a likeness of each hero and enemy, taken from its figure in the game | `game/tests/tools/portraits.gd`, then `portraits.py` (both say how). Take them again when a figure changes |
 | `ui/scene/` | the harbour behind the menus, its light painted into its textures | `harbour.py game <work folder>`; the cloud and the ripples are `noise.py` |
-| `ui/art/` | the two dungeons' pictures and the title | `harbour.py cards <work folder>`, `logo.py` |
+| `ui/scene/chest.glb` | the chest that opens after a run | `chest.py game/assets/ui/scene` |
+| `ui/art/` | the two dungeons' pictures, the title and the sheet of paper | `harbour.py cards <work folder>`, `logo.py`, `sheet.py game/assets/ui/art` |
 | `ui/fonts/` | Almendra Bold for headings, Alegreya Sans for everything else | see Credits |
 
 New pictures come in with the engine's usual import settings, which are too heavy for the web: run

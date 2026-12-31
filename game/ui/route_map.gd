@@ -20,8 +20,8 @@ signal changed
 ## "Done" was pressed.
 signal closed
 
-const SIDE := 410.0
-const ROW := 32.0
+const SIDE := 430.0
+const ROW := 40.0
 const HINT := "Click a pack to add it to the pull you are editing; click it again to take it out. Shift-click starts a new pull with it. Drag a row to change the order; right-click a row for more. Rest the pointer on a pack or a row to see what its enemies do. Wheel to zoom, drag to move the map."
 const DETAILS_WIDTH := 400.0
 
@@ -65,13 +65,23 @@ func open(level: LevelDef, from: SaveData, party: Array, over: Combat = null) ->
 	self.level = over.level if over else from.level
 	theme = Kit.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color(0.03, 0.04, 0.06, 0.94)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
-	var cols := Kit.hbox(0)
-	cols.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(cols)
+	add_child(Kit.shade(0.9 if over else 0.6))
+	var edge := MarginContainer.new()
+	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "top", "right", "bottom"]:
+		edge.add_theme_constant_override("margin_" + side, 16)
+	add_child(edge)
+	var cols := Kit.hbox(14)
+	edge.add_child(cols)
+	# the chart lies on a sheet of paper
+	var paper := StyleBoxTexture.new()
+	paper.texture = Kit.tex("art/sheet.png")
+	paper.set_content_margin_all(18.0)
+	var sheet := PanelContainer.new()
+	sheet.name = "Sheet"
+	sheet.add_theme_stylebox_override("panel", paper)
+	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(sheet)
 
 	view = MapView.new()
 	view.name = "Map"
@@ -82,7 +92,7 @@ func open(level: LevelDef, from: SaveData, party: Array, over: Combat = null) ->
 	view.pack_clicked.connect(_on_pack)
 	view.spot_dropped.connect(_on_spot)
 	view.pack_hovered.connect(_on_pack_hover)
-	cols.add_child(view)
+	sheet.add_child(view)
 	cols.add_child(_side())
 	view.show_level(level, route)
 
@@ -90,6 +100,7 @@ func open(level: LevelDef, from: SaveData, party: Array, over: Combat = null) ->
 	_details.name = "Details"
 	_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_details.visible = false
+	_details.add_theme_stylebox_override("panel", Kit.box("tooltip", 15, [16.0, 12.0, 16.0, 13.0]))
 	_details.add_child(Kit.vbox(3))
 	add_child(_details)
 	# drawn over everything: where a dragged row would land
@@ -113,16 +124,17 @@ func _side() -> Control:
 	var panel := PanelContainer.new()
 	panel.name = "Side"
 	panel.custom_minimum_size.x = SIDE
+	panel.add_theme_stylebox_override("panel", Kit.box("panel", 36, [24.0, 20.0, 24.0, 18.0], true))
 	var col := Kit.vbox(8)
 	panel.add_child(col)
-	col.add_child(Kit.label("Route: " + def.name, 20, Kit.GOLD))
+	col.add_child(Kit.title(def.name, 28))
 
 	var slots := Kit.hbox(6)
-	slots.add_child(Kit.label("Kept as", 12, Kit.GREY))
+	slots.add_child(Kit.label("Kept as", 15, Kit.GREY))
 	for i in SaveData.SLOTS:
-		var b := Kit.button(str(i + 1), _use_slot.bind(i), 13)
+		var b := Kit.button(str(i + 1), _use_slot.bind(i), 16)
 		b.name = "Slot%d" % i
-		b.custom_minimum_size = Vector2(34, 30)
+		b.custom_minimum_size = Vector2(40, 38)
 		b.tooltip_text = "Three routes are kept for each dungeon. The one you used last is the one a run follows."
 		_slots.append(b)
 		slots.add_child(b)
@@ -139,10 +151,10 @@ func _side() -> Control:
 
 	_count = Control.new()
 	_count.name = "Count"
-	_count.custom_minimum_size.y = 34
+	_count.custom_minimum_size.y = 42
 	_count.draw.connect(_draw_count)
 	col.add_child(_count)
-	_warn = Kit.para("", 12, Kit.RED, SIDE - 40.0)
+	_warn = Kit.para("", 15, Kit.RED, SIDE - 50.0)
 	_warn.name = "Warnings"
 	col.add_child(_warn)
 
@@ -156,23 +168,26 @@ func _side() -> Control:
 	col.add_child(scroll)
 
 	var edit := Kit.hbox(8)
-	var add := Kit.button("Add a pull", _add_pull, 13)
+	var add := Kit.button("Add a pull", _add_pull, 16, "plus")
 	add.name = "AddPull"
 	edit.add_child(add)
-	var reset := Kit.button("Reset to the safe way", _reset, 13)
+	var reset := Kit.button("The safe way", _reset, 16, "reset")
 	reset.name = "Reset"
+	reset.tooltip_text = "Puts this route back to the safe way: every pack by itself, in order"
 	edit.add_child(reset)
+	edit.add_child(Kit.gap())
 	col.add_child(edit)
 
 	_go = CheckBox.new()
 	_go.name = "Go"
-	_go.text = "Go at once: the tank does not wait for the party"
+	_go.text = "Go at once"
+	_go.tooltip_text = "The tank does not wait for the party to rest before this pull"
 	_go.toggled.connect(func(on: bool) -> void:
 		if current < route.pulls.size():
 			route.pulls[current].go = on
 			_keep()
 			_refresh())
-	col.add_child(_go)
+	edit.add_child(_go)
 	_note = LineEdit.new()
 	_note.name = "Note"
 	_note.placeholder_text = "A note for this pull"
@@ -186,24 +201,31 @@ func _side() -> Control:
 	var share := Kit.hbox(6)
 	_code = LineEdit.new()
 	_code.name = "Code"
-	_code.placeholder_text = "Paste a route's code here"
+	_code.placeholder_text = "A route's code"
 	_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	share.add_child(_code)
-	var copy := Kit.button("Copy code", _copy_code, 12)
+	var copy := Kit.button("", _copy_code, 16, "copy")
 	copy.name = "CopyCode"
+	copy.tooltip_text = "Copy this route as a line of text, to keep or to send"
 	share.add_child(copy)
-	var load_code := Kit.button("Load", _load_code, 12)
+	var load_code := Kit.button("", _load_code, 16, "load")
 	load_code.name = "LoadCode"
+	load_code.tooltip_text = "Load the route whose code is written here"
 	share.add_child(load_code)
 	col.add_child(share)
-	_said = Kit.para("", 12, Kit.GREY, SIDE - 40.0)
+	_said = Kit.para("", 15, Kit.GREY, SIDE - 50.0)
 	_said.name = "Said"
 	col.add_child(_said)
 
-	col.add_child(Kit.para(HINT, 11, Kit.GREY, SIDE - 40.0))
-	var done := Kit.button("Done", func() -> void: closed.emit(), 16)
+	var foot := Kit.hbox(12)
+	var help := Kit.fact("info", "How this works", 15, Kit.GREY, HINT)
+	help.name = "Help"
+	foot.add_child(help)
+	foot.add_child(Kit.gap())
+	var done := Kit.primary("Done", func() -> void: closed.emit(), 22)
 	done.name = "Done"
-	col.add_child(done)
+	foot.add_child(done)
+	col.add_child(foot)
 	return panel
 
 
@@ -369,9 +391,9 @@ func show_details(packs: Array, title: String, at: Vector2, left_of := false, no
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
-	box.add_child(Kit.label(title, 14, Kit.GOLD))
+	box.add_child(Kit.title(title, 19))
 	if note != "":
-		box.add_child(Kit.para("\"%s\"" % note, 12, Kit.BONE, DETAILS_WIDTH))
+		box.add_child(Kit.para("\"%s\"" % note, 15, Kit.BONE, DETAILS_WIDTH))
 	var kinds := {}
 	for pack: int in packs:
 		for id: String in def.packs[pack].enemies:
@@ -379,11 +401,11 @@ func show_details(packs: Array, title: String, at: Vector2, left_of := false, no
 	var scale := pow(1.08, level - 1)
 	for id: String in kinds:
 		var e := Enemies.by_id(id)
-		box.add_child(Kit.label("%d× %s    %d health    %s" % [kinds[id], e.name, roundi(e.hp * scale), "count %d" % e.count if e.count > 0 else "no count"], 13))
+		box.add_child(Kit.label("%d× %s    %d health    %s" % [kinds[id], e.name, roundi(e.hp * scale), "count %d" % e.count if e.count > 0 else "no count"], 16, Kit.BONE, true))
 		for t: Array in e.traits:
 			var from: int = t[2]
 			var words := "%s%s: %s" % [t[0], " (from level %d)" % from if from > 1 else "", t[1]]
-			box.add_child(Kit.para(words, 12, Kit.GREY if level >= from else Color(Kit.GREY, 0.45), DETAILS_WIDTH))
+			box.add_child(Kit.para(words, 15, Kit.GREY if level >= from else Color(Kit.GREY, 0.5), DETAILS_WIDTH))
 	_details.visible = true
 	_details.reset_size()
 	var room := size - _details.size - Vector2(6, 6)
@@ -403,7 +425,7 @@ func _refresh() -> void:
 	view.current = current
 	view.queue_redraw()
 	for i in _slots.size():
-		_slots[i].add_theme_color_override("font_color", Kit.GOLD if i == save.route_slot(def) else Kit.BONE)
+		_slots[i].theme_type_variation = "Lit" if i == save.route_slot(def) else ""
 	if _name.text != route.name:
 		_name.text = route.name
 	for child in _rows.get_children():
@@ -467,14 +489,14 @@ func _draw_count() -> void:
 	var planned := route.count_through(def, route.pulls.size() - 1) if not route.pulls.is_empty() else 0
 	var w := _count.size.x
 	var short := planned < goal
-	Kit.bar(_count, Rect2(1, 1, w - 2, 10), float(planned) / maxf(goal, 1), Kit.RED if short else Kit.GREEN)
+	Kit.bar(_count, Rect2(1, 2, w - 2, 13), float(planned) / maxf(goal, 1), Kit.RED if short else Kit.GREEN.darkened(0.15))
 	if combat:
 		# what the run has earned already, over what is planned
-		_count.draw_rect(Rect2(1, 1, (w - 2) * clampf(float(combat.count()) / maxf(goal, 1), 0.0, 1.0), 10), Kit.GOLD)
+		_count.draw_rect(Rect2(3, 4, (w - 6) * clampf(float(combat.count()) / maxf(goal, 1), 0.0, 1.0), 9), Kit.GOLD)
 	var words := "Count planned: %d / %d (%d%%)" % [planned, goal, planned * 100 / maxi(goal, 1)]
 	if combat:
 		words += "    earned: %d" % combat.count()
-	Kit.text(_count, Vector2(0, 28), words, 13, Kit.RED if short else Kit.BONE, w, HORIZONTAL_ALIGNMENT_LEFT)
+	Kit.text(_count, Vector2(0, 35), words, 16, Kit.RED if short else Kit.BONE, w, HORIZONTAL_ALIGNMENT_LEFT, null, 0)
 
 
 func _draw_line() -> void:
@@ -561,40 +583,49 @@ class Row:
 		var p: Dictionary = route.pulls[index]
 		var color := MapView.pull_color(index)
 		var done := map.is_done(index)
+		var here := index == map.current
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, Color(color, 0.1 if done else 0.22 if index == map.current else 0.12))
-		draw_rect(Rect2(0, 0, 4, size.y), Color(color, 0.4 if done else 1.0))
-		if index == map.current:
-			draw_rect(r, Kit.GOLD, false, 1.5)
 		var fade := 0.45 if done else 1.0
-		var mid := size.y / 2.0 + 5.0
-		Kit.text(self, Vector2(12, mid), str(index + 1), 15, Color(color, fade), 30.0, HORIZONTAL_ALIGNMENT_LEFT)
-		# what it is made of: one disc a kind, with how many
+		draw_rect(r, Color(color, 0.10 if done else 0.30 if here else 0.14))
+		draw_rect(Rect2(0, 0, 5, size.y), Color(color, 0.4 if done else 1.0))
+		if here:
+			draw_rect(r.grow(-1), Kit.GOLD, false, 2.0)
+		var mid := size.y / 2.0
+		# its number, on the flag the chart shows it by
+		draw_circle(Vector2(25, mid), 14.0, Color(0.02, 0.05, 0.06, 0.8 * fade))
+		draw_circle(Vector2(25, mid), 12.5, Color(color, fade))
+		if done:
+			Kit.draw_glyph(self, "check", Vector2(25, mid), 14, Kit.BONE)
+		else:
+			Kit.text(self, Vector2(25, mid + 6.0), str(index + 1), 17, Color.WHITE, 40.0, HORIZONTAL_ALIGNMENT_CENTER, Kit.heavy_font(), 4)
+		# what it is made of: a likeness for each kind, with how many
 		var kinds := {}
 		for pack: int in p.packs:
 			for id: String in map.def.packs[pack].enemies:
 				kinds[id] = kinds.get(id, 0) + 1
-		var x := 44.0
+		var x := 46.0
+		var step := minf(42.0, (size.x - 46.0 - 92.0 - (22.0 if p.go else 0.0) - (22.0 if not p.spots.is_empty() else 0.0) - (22.0 if p.note != "" else 0.0)) / maxf(kinds.size(), 1))
 		for id: String in kinds:
-			var mark := MapView.enemy_mark(id)
+			var boss := Enemies.by_id(id).boss
+			Picture.draw_on(self, Rect2(x, mid - 16.0, 32, 32), Kit.portrait(id), Kit.RED if boss else (MapView.enemy_mark(id)[0] as Color).lightened(0.1), Color(0, 0, 0, 0), true, Color(1, 1, 1, fade))
 			if kinds[id] > 1:
-				Kit.text(self, Vector2(x, mid - 1.0), "%d×" % kinds[id], 11, Color(Kit.BONE, fade), 30.0, HORIZONTAL_ALIGNMENT_LEFT)
-				x += 18.0
-			draw_circle(Vector2(x + 8.0, size.y / 2.0), 8.0, Color(mark[0] as Color, fade))
-			Kit.text(self, Vector2(x + 8.0, mid - 1.0), mark[1], 10, Color(1, 1, 1, fade), 20.0)
-			x += 22.0
+				Kit.text(self, Vector2(x + 27.0, mid + 15.0), str(kinds[id]), 15, Color(Color.WHITE, fade), 30.0, HORIZONTAL_ALIGNMENT_CENTER, Kit.heavy_font(), 5)
+			x += step
+		x += 4.0
 		if p.packs.is_empty():
-			Kit.text(self, Vector2(44, mid - 1.0), "empty: click a pack on the map", 11, Kit.GREY, 240.0, HORIZONTAL_ALIGNMENT_LEFT)
-		if p.go:
-			Kit.text(self, Vector2(x + 4.0, mid - 1.0), "at once", 10, Kit.GOLD, 60.0, HORIZONTAL_ALIGNMENT_LEFT)
-			x += 44.0
-		if not p.spots.is_empty():
-			Kit.text(self, Vector2(x + 4.0, mid - 1.0), "spots", 10, Kit.GREY, 60.0, HORIZONTAL_ALIGNMENT_LEFT)
+			Kit.text(self, Vector2(48, mid + 5.0), "Empty: click a pack on the chart", 15, Kit.GREY, 260.0, HORIZONTAL_ALIGNMENT_LEFT, Kit.body_font(), 0)
+		for sign: Array in [[p.go, "speed", Kit.GOLD], [not p.spots.is_empty(), "flag", Kit.BONE], [p.note != "", "note", Kit.BONE]]:
+			if sign[0]:
+				Kit.draw_glyph(self, sign[1], Vector2(x + 8.0, mid), 17, Color(sign[2], fade))
+				x += 22.0
 		# what it is worth, and where the count stands after it
 		var goal := map.def.count_goal()
 		var through := route.count_through(map.def, index)
-		var words := "done" if done else "+%d    %d%%" % [route.count_of(map.def, index), through * 100 / maxi(goal, 1)]
 		var reaches := index == route.completes_at(map.def)
-		Kit.text(self, Vector2(size.x - 108.0, mid - 1.0), words, 12, Kit.GREEN if reaches else Color(Kit.BONE, fade), 100.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		if done:
+			Kit.text(self, Vector2(size.x - 88.0, mid + 5.0), "at rest", 15, Kit.GREY, 80.0, HORIZONTAL_ALIGNMENT_RIGHT, Kit.body_font(), 0)
+		else:
+			Kit.text(self, Vector2(size.x - 98.0, mid + 6.0), "+%d" % route.count_of(map.def, index), 15, Kit.GREY, 40.0, HORIZONTAL_ALIGNMENT_RIGHT, Kit.body_font(), 0)
+			Kit.text(self, Vector2(size.x - 62.0, mid + 6.0), "%d%%" % (through * 100 / maxi(goal, 1)), 17, Kit.GREEN if reaches else Kit.BONE, 54.0, HORIZONTAL_ALIGNMENT_RIGHT, Kit.heavy_font(), 0)
 		if reaches:
-			draw_rect(Rect2(0, size.y - 2.0, size.x, 2.0), Kit.GREEN)
+			draw_rect(Rect2(0, size.y - 3.0, size.x, 3.0), Kit.GREEN)

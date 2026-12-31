@@ -55,6 +55,8 @@ func test_every_hero_and_enemy_has_a_likeness():
 		for pack in Levels.by_name(place).packs:
 			for id: String in pack.enemies:
 				assert_not_null(Kit.portrait(id), id)
+	for id: String in ["hatchling", "net"]:
+		assert_not_null(Kit.portrait(id), id + ", which is called up in a fight")
 
 
 func test_every_piece_of_gear_has_a_picture():
@@ -126,3 +128,31 @@ func test_each_menu_can_be_worked_and_left_from_the_keyboard():
 		assert_not_null(get_viewport().gui_get_focus_owner(), a.state)
 		press(KEY_ESCAPE)
 		assert_eq(a.state, "setup")
+
+
+# ---------- the chest
+
+func test_the_chest_opens_once_and_any_key_hurries_it():
+	var save := SaveData.new()
+	var found := [{"item": Items.epic("forked", 10, "Hook"), "state": ""}, {"item": Items.plain("armour", 9), "state": ""}]
+	var holder := Control.new()
+	add_child_autofree(holder)
+	var go := {"again": func() -> void: pass, "setup": func() -> void: pass, "gear": func() -> void: pass}
+	var screen := GearScreens.chest(found, save, func() -> void: pass, go, 7, 0, true)
+	holder.add_child(screen)
+	var show := screen.find_child("Show", true, false) as ChestShow
+	assert_eq(show.best, Items.EPIC, "the light in it is the colour of its best find")
+	watch_signals(show)
+	var row := screen.find_child("Row", true, false) as Control
+	await wait_physics_frames(3)
+	assert_eq(row.modulate.a, 0.0, "nothing is given away before the lid is up")
+	press(KEY_SPACE)
+	assert_signal_emit_count(show, "opened", 1)
+	assert_eq(row.modulate.a, 1.0)
+	press(KEY_SPACE)
+	assert_signal_emit_count(show, "opened", 1)
+	# what is built again after a find is taken stands open already
+	(screen.find_child("Take0", true, false) as Button).pressed.emit()
+	var after := holder.get_child(holder.get_child_count() - 1)
+	assert_eq((after.find_child("Row", true, false) as Control).modulate.a, 1.0)
+	assert_eq(save.items.size(), 1)

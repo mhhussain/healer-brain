@@ -515,6 +515,8 @@ Rare gear on top of plain gear at the ceiling, the same party, single runs again
 
 ## 8. Interface
 
+- **The look** is the Harbourmaster's table: tarnished brass, slate, leather and chart paper by lamplight. Headings are in Almendra, everything else in Alegreya Sans, and nothing is smaller than 13 px on a 1440 by 810 screen. Long rules live in tooltips. Every menu can be worked and left from the keyboard.
+- **Behind the menus** is Tollhaven's harbour by night, and on the start screen the four who go in stand on its quay. It is gone during a run.
 - **Bottom of the screen**, from the bottom up: the action bar; the party frames in one row; then your own frame on the left and the target frame on the right, with your cast bar between them.
 - **Party frames**: health, resource, shields, heal-over-time, dispellable debuffs (highlighted), active defensives.
 - **Your frame**: name, health and resource with numbers, combo points for the Duelist.
@@ -523,11 +525,13 @@ Rare gear on top of plain gear at the ceiling, the same party, single runs again
 - **Nameplates** over every enemy: health, cast bar (yellow = interruptible, grey = not, **KICK** = your turn), and a border that turns red when the enemy is attacking a non-tank.
 - **Debuff chips** under each nameplate: one per debuff the party has put on the enemy, in its caster's colour, draining as it runs out and showing the seconds left (tenths in the last three). Yours come first, edged in gold.
 - **Action bar**: six buttons with their keys and mouse button, cooldown sweep, cost and out-of-range or no-line-of-sight dimming. Hover for a tooltip.
-- **Gear buttons**: beside the action bar, a small button for each slot that holds something to press (Z the weapon, X the armour, C the trinket), with its key, its name and its cooldown, edged in its rarity's colour. A slot whose item works by itself, or does nothing but raise a number, has no button.
-- **Run bar**: timer against the dungeon's limit, then the count as a bar and a percentage of what the dungeon asks for, lamps lit, deaths, and the number of the pull being fought or coming next.
+- **Gear buttons**: beside the action bar, a small button for each slot that holds something to press (Z the weapon, X the armour, C the trinket), with its key and its cooldown, edged in its rarity's colour. A slot whose item works by itself, or does nothing but raise a number, has no button.
+- **The run**, in the top right corner: a dial that closes as the time goes, with the time left in it; the count as a bar; a lamp for each boss; deaths; and the number of the pull being fought or coming next.
+- **A boss** has a frame of its own across the top, with what it is casting. Banners under it name each pull as it begins, each lamp as it is lit and each great cast.
+- **Low health** reddens the edges of the screen.
 - **The plan on the ground**: the next pull's number floats over each of its packs that still sleeps, a ring in the tank's colour marks where the plan has the tank hold, and a gold ring marks your own spot. A box in the settings and in the pause menu turns these off.
 - **The map** (before a run from "Plan the route", during one with M): the dungeon from straight above, drawn from the level's own description, all of it visible. It is laid out like Mythic Dungeon Tools and Keystone.guru. The map is on the left; on the right the list of pulls with the count above it.
-  - Each pull has a colour and a number. On the map one outline in that colour is drawn round all the packs of the pull, so packs taken together read as one shape, and a line joins the pulls in order; packs in no pull are grey. In the list a row shows the pull's enemies as lettered discs with how many, what it is worth and the count reached by the end of it. The pull that reaches 100% is marked in green.
+  - Each pull has a colour and a number. On the map one outline in that colour is drawn round all the packs of the pull, so packs taken together read as one shape, and a line joins the pulls in order; packs in no pull are grey. In the list a row shows a likeness of each kind of enemy in the pull with how many, what it is worth and the count reached by the end of it. The pull that reaches 100% is marked in green.
   - Click a pack to put it in the pull being edited, again to take it out. Shift-click, or "Add a pull", starts a new pull. Click a row to edit that pull, drag it to change the order, right-click it to insert a pull above, join it to the one above, or delete it.
   - Four markers are dragged onto the map to set the spots of the pull being edited: a shield for the tank, a cross for the healer and a sword for each damage dealer, in their heroes' colours. Dropped off the floor, or right-clicked, they go back.
   - Resting the pointer on a pack, or on a row of the list, lists its enemies with their health at the chosen level and their count, and says what each of them does and from which level.
@@ -538,9 +542,10 @@ Rare gear on top of plain gear at the ceiling, the same party, single runs again
 - **Telegraphs**: ground circles and cones drawn on the floor before they hit.
 - **Camera**: follows your hero, runs 1 m ahead of the way you are walking, and leans up to 7 m towards the fight, so both stay on screen. AI teammates fight within 21 m of their target for the same reason. A heavy hit on a hero jolts the screen, more so when it is on you; this is off when the system asks for reduced motion.
 - **Alerts**: a short text call for major boss casts.
-- **The start screen** has three panels: the dungeon and level (with what its chest can hold, what the run pays and the record at that level), the team (who is in it, who you play and what each wears) and the route. Under them are "Gear", "Settings and keys", a box that lets the AI play all four, and the button that starts the run.
+- **The start screen**: on the left the two dungeons as cards and the levels as counters (with the times to beat, what the chest can hold, what the run pays and the record); in the middle the four heroes, what each wears and which you play; on the right the route as a small chart and who waits there. Under them is the button that starts the run, and a box that lets the AI play all four.
 - **The team editor** lists the teams, lets you choose the heroes and the one you play, and for a team of your own what each of them wears. It says when a hero wears a whole set and what the party's legendary does, and why something would not go on. It shows the abilities of the hero you play and a short "how to play".
-- **Gear** lists everything owned, best first in each slot, with what it does, who wears it and what it sells for, under your coin and the shop's three gambles. It is reached from the start screen, the title and the chest.
+- **Gear** has everything owned on shelves, a tile each, best first in each slot and with the likeness of whoever wears it. The one picked is shown close to, with what it does and what it sells for. Under the shelves are the shop's three gambles. It is reached from the start screen, the title and the chest.
+- **The chest** lands, shakes and opens, lit in the colour of its best find, and the finds rise out of it. Any key hurries it. Each is taken or sold, or left behind.
 - **Settings** has how to play, the sound, the ground markers, the keys of the hero you play and of the gear, and "Save to a file" and "Load from a file".
 
 ## 9. Technical

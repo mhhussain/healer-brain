@@ -10,7 +10,7 @@ extends SceneTree
 
 const SIZE := 320
 const ENEMIES := ["brute", "hexer", "archer", "shaman", "berserker", "overseer", "hatchling", "krogg", "velisse", "sulmar",
-	"deckhand", "crier", "mate", "dredger", "hask", "corrow", "garrow", "keeper"]
+	"deckhand", "crier", "mate", "dredger", "hask", "corrow", "garrow", "keeper", "net"]
 
 
 func _initialize() -> void:

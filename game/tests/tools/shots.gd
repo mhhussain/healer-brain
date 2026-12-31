@@ -84,10 +84,14 @@ func _walk(app: App, hero: String, dungeon: String, want: PackedStringArray) -> 
 		app.start_run()
 		if want.has("loading"):
 			await _take("loading", 3)
-		while app.run == null or app.run.player == null:
+		while app.run == null or app.run.player == null or app.state != "run":
 			await process_frame
 		if want.has("run"):
 			await _take("run", 30)
+		if want.has("map"):
+			app.open_map()
+			await _take("map", 20)
+			app.close_map()
 		app.run.combat.autoplay = true
 		if want.has("fight"):
 			for i in 900:
@@ -96,10 +100,6 @@ func _walk(app: App, hero: String, dungeon: String, want: PackedStringArray) -> 
 					break
 			await _take("fight", 60)
 			await _take("fight2", 100)
-		if want.has("map"):
-			app.open_map()
-			await _take("map", 20)
-			app.close_map()
 		if want.has("pause"):
 			app.pause()
 			await _take("pause", 20)
@@ -133,7 +133,10 @@ func _walk(app: App, hero: String, dungeon: String, want: PackedStringArray) -> 
 			await _take("summary", 90)
 		if want.has("chest"):
 			app.show_chest()
-			await _take("chest0", 20)
-			await _take("chest", 160)
+			var t := Time.get_ticks_msec()
+			for step: Array in [["chest0", 1100], ["chest1", 2000], ["chest", 4200]]:
+				while Time.get_ticks_msec() - t < step[1]:
+					await process_frame
+				await _take(step[0], 1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveStore.path))
 	quit()

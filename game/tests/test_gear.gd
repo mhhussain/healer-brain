@@ -633,8 +633,13 @@ func test_the_inventory_asks_before_an_item_is_thrown_out():
 	var now := func() -> Control: return holder.get_child(holder.get_child_count() - 1)
 	assert_string_contains((now.call().find_child("Room", true, false) as Label).text, "9 of 60")
 	assert_string_contains((now.call().find_child("Room", true, false) as Label).text, "Gear level 8.5")
-	assert_eq(now.call().find_child("Items", true, false).get_child_count(), 9 * 5)
+	assert_eq(now.call().find_child("Items", true, false).find_children("Tile*", "", true, false).size(), 9, "a tile for each thing owned")
 	var best: Dictionary = Items.of_slot(save.items, "weapon")[0]
+	var worst: Dictionary = Items.of_slot(save.items, "armour")[-1]
+	(now.call().find_child("Tile%d" % worst.id, true, false) as BaseButton).pressed.emit()
+	assert_not_null(now.call().find_child("Out%d" % worst.id, true, false), "what is picked is shown close to")
+	assert_null(now.call().find_child("Out%d" % best.id, true, false), "and nothing else is")
+	(now.call().find_child("Tile%d" % best.id, true, false) as BaseButton).pressed.emit()
 	(now.call().find_child("Out%d" % best.id, true, false) as Button).pressed.emit()
 	assert_eq(save.items.size(), 9, "the first press only asks")
 	assert_string_contains((now.call().find_child("Out%d" % best.id, true, false) as Button).text, "Worn in Team 1")

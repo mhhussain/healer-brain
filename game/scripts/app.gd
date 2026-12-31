@@ -44,6 +44,7 @@ var _told_opening := false
 # how many levels the run just finished unlocked, for the summary, and the coin it paid
 var _opened := 0
 var _paid := 0
+var _chest_opened := false
 # counts the runs asked for, so a start that was overtaken by another gives up
 var _starting := 0
 # room pieces read ahead of the run, held so they are not read again
@@ -180,6 +181,7 @@ func show_opening() -> void:
 func show_setup() -> void:
 	_end_run()
 	chest = []
+	_chest_opened = false
 	narrator.hush()
 	_show(Screens.setup(save, _store, start_run, {"route": show_route, "team": show_team, "gear": show_gear.bind(show_setup), "settings": show_settings, "title": show_title}), "setup")
 
@@ -285,6 +287,7 @@ func _end_run() -> void:
 func start_run() -> void:
 	_end_run()
 	chest = []
+	_chest_opened = false
 	narrator.hush()
 	_store()
 	# the team goes in as it is now: what it wears cannot be changed until the run is left
@@ -378,6 +381,7 @@ func _on_finished() -> void:
 	_opened = 0
 	_paid = 0
 	chest = []
+	_chest_opened = false
 	if not Run.autoplay and Run.place == save.place:
 		_opened = save.record(c.level, run.player.c.hero.id, c.total_time(), c.timed(), "", c.time_limit, {"party": Run.party, "slot": Run.player_slot})
 		_paid = Items.pay(save.place, c.level, c.timed())
@@ -403,7 +407,15 @@ func show_chest() -> void:
 	var go := {"again": start_run, "setup": show_setup, "gear": show_gear.bind(show_chest)}
 	if save.unlocked > level:
 		go["next"] = _next_level
-	_show(GearScreens.chest(chest, save, _store, go, level, _paid), "chest")
+	# the lid goes up once; coming back to it, it already stands open
+	var first := not _chest_opened
+	_chest_opened = true
+	var next := GearScreens.chest(chest, save, _store, go, level, _paid, first)
+	if first:
+		var show := next.find_child("Show", true, false) as ChestShow
+		show.knocked.connect(func(hard: bool) -> void: clicks.play("stones" if hard else "guard", -8.0 if hard else -14.0, 1.2))
+		show.opened.connect(func() -> void: clicks.play("surge" if show.best >= Items.EPIC else "lamp", -6.0))
+	_show(next, "chest")
 
 
 func _next_level() -> void:

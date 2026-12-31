@@ -1,0 +1,139 @@
+{
+ "deckhand": {
+  "seed": 11,
+  "dest": "deckhand/model",
+  "args": [
+   "--eyes",
+   "197,268,313,268,35,22"
+  ]
+ },
+ "crier": {
+  "seed": 2,
+  "dest": "crier/model",
+  "args": [
+   "--eyes",
+   "212,361,302,360,17,12"
+  ]
+ },
+ "mate": {
+  "seed": 3,
+  "dest": "mate/model",
+  "args": [
+   "--eyes",
+   "221,246,297,245,20,13"
+  ]
+ },
+ "dredger": {
+  "seed": 4,
+  "dest": "dredger/model",
+  "args": [
+   "--eyes",
+   "210,291,298,290,18,13"
+  ]
+ },
+ "hask": {
+  "seed": 1,
+  "dest": "hask/model",
+  "args": [
+   "--eyes",
+   "200,328,292,328,22,13"
+  ]
+ },
+ "corrow": {
+  "seed": 2,
+  "dest": "corrow/model",
+  "args": [
+   "--eyes",
+   "210,229,295,229,20,13"
+  ]
+ },
+ "garrow": {
+  "seed": 3,
+  "dest": "garrow/model",
+  "args": [
+   "--eyes",
+   "213,294,290,293,24,16"
+  ]
+ },
+ "keeper": {
+  "seed": 3,
+  "dest": "keeper/model",
+  "args": [
+   "--eyes",
+   "210,310,290,309,28,21"
+  ]
+ },
+ "handbell": {
+  "seed": 3,
+  "dest": "crier/handbell"
+ },
+ "tar_shield": {
+  "seed": 5,
+  "dest": "mate/tar_shield",
+  "args": [
+   "--square"
+  ]
+ },
+ "mallet": {
+  "seed": 3,
+  "dest": "mate/mallet"
+ },
+ "grapple": {
+  "seed": 2,
+  "dest": "dredger/grapple"
+ },
+ "haul_hook": {
+  "seed": 2,
+  "dest": "hask/haul_hook"
+ },
+ "ledger": {
+  "seed": 2,
+  "dest": "corrow/ledger"
+ },
+ "scales": {
+  "seed": 3,
+  "dest": "corrow/scales"
+ },
+ "adze": {
+  "seed": 5,
+  "dest": "garrow/adze"
+ },
+ "tar_pot": {
+  "seed": 1,
+  "dest": "garrow/tar_pot",
+  "args": [
+   "--warm"
+  ]
+ },
+ "great_lantern": {
+  "seed": 3,
+  "dest": "keeper/great_lantern",
+  "args": [
+   "--glass"
+  ]
+ },
+ "gatewarden": {
+  "seed": 2,
+  "dest": "gatewarden/model"
+ },
+ "lamplighter": {
+  "seed": 2,
+  "dest": "lamplighter/model"
+ },
+ "kelpwife": {
+  "seed": 3,
+  "dest": "kelpwife/model"
+ },
+ "wrecker": {
+  "seed": 1,
+  "dest": "wrecker/model"
+ },
+ "harpooner": {
+  "seed": 4,
+  "dest": "harpooner/model"
+ },
+ "chandler": {
+  "seed": 3,
+  "dest": "chandler/model"
+ }
+}

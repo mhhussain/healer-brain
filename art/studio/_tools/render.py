@@ -11,7 +11,7 @@ in vec3 p; in vec3 n; in vec2 uv; uniform mat4 mvp; uniform mat3 rot; out vec3 N
 void main(){ N = rot*n; T = uv; gl_Position = mvp*vec4(p,1.0); }""",
     fragment_shader="""#version 330
 in vec3 N; in vec2 T; uniform sampler2D tex; uniform sampler2D em; out vec4 f;
-void main(){ vec3 n = normalize(N); if(!gl_FrontFacing) n = -n;
+void main(){ vec3 n = normalize(N); if(!gl_FrontFacing) discard;
   float l = 0.85 + 0.35*max(dot(n, normalize(vec3(0.4,0.7,0.6))),0.0);
   f = vec4(texture(tex,T).rgb*l + texture(em,T).rgb*0.6, 1.0); }""")
 

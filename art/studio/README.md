@@ -4,7 +4,7 @@ AI-made pictures and 3D models ("Lamplight and salt"), for the cloud sessions to
 
 - Pictures: FLUX.2 klein 4B (Apache-2.0). Models: Pixal3D (MIT code and weights; DINOv3 licence on its bundled encoder).
 - Models are **not rigged** and are not final game meshes. Characters stand in an A-pose, facing **+Z**, about **0.9 units tall** whatever they are, centred on the origin: scale and place them on import.
-- Each `model.glb` is a shrunk copy: about 60k triangles, 2048 JPEG textures, re-unwrapped. The raw Pixal3D files (about 40 MB) are not in the repo.
+- Each `model.glb` is a shrunk copy: about 120k triangles for a character and 30k for a piece of gear, the hidden inner skin Pixal3D builds removed, re-unwrapped, JPEG textures (2048 for characters, 1024 for gear). The raw Pixal3D files (about 40 MB) are not in the repo.
 - Drowned figures have their eyes tinted sea-teal with an emissive texture.
 - Scripts are in `_tools/`. The server key is read from `~/.studio-key` and is in none of them.
 

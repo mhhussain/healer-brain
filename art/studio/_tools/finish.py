@@ -12,12 +12,21 @@ ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("dst")
 ap.add_argument("--faces", type=int, default=60000)
 ap.add_argument("--size", type=int, default=2048)
-ap.add_argument("--eyes", help="y0,y1,halfwidth[,zmin] as shares of the height: tint the pale eye texels there sea-teal and make them glow")
+ap.add_argument("--eyes", help="lx,ly,rx,ry,w,h: the two eye centres and half sizes in pixels of the left panel of face.py; tints the pale or teal texels there and makes them glow")
+ap.add_argument("--square", action="store_true", help="turn a flat prop about the vertical so its broad face looks along +Z")
 a = ap.parse_args()
 np.random.seed(0)
 
 hi = trimesh.load(a.src, force="mesh")
 uvh = np.asarray(hi.visual.uv)
+if a.square:
+    xz = trimesh.sample.sample_surface(hi, 100_000)[0][:, [0, 2]]
+    w, v = np.linalg.eigh(np.cov(xz.T))
+    n = v[:, 0] if v[1, 0] > 0 else -v[:, 0]  # thinnest horizontal direction, towards the viewer
+    R = np.eye(4)
+    R[0, 0], R[0, 2], R[2, 0], R[2, 2] = n[1], -n[0], n[0], n[1]
+    mat_keep = hi.visual
+    hi = trimesh.Trimesh(trimesh.transform_points(hi.vertices, R), hi.faces, visual=mat_keep, process=False)
 mat = hi.visual.material
 base = np.asarray(mat.baseColorTexture.convert("RGB"))
 mr = mat.metallicRoughnessTexture
@@ -86,15 +95,20 @@ rough = bake(mr) if mr is not None else None
 glow = None
 if a.eyes:
     v = [float(x) for x in a.eyes.split(",")]
-    y0, y1, hw = v[:3]
-    lo, height = hi.bounds[0][1], hi.bounds[1][1] - hi.bounds[0][1]
+    lx, ly, rx, ry, ew, eh = v
+    # the same framing as render.view(parts, 0, 0, 1500), cropped from x=500
+    centre = (hi.bounds[0] + hi.bounds[1]) / 2
+    scale = np.linalg.norm(hi.bounds[1] - hi.bounds[0]) / 2 * 0.92 / 750
     Q = P[::-1, :, :3]
     hsv = np.asarray(Image.fromarray(color).convert("HSV"), "f4") / 255
-    pale = (hsv[..., 2] > 0.55) & ((hsv[..., 1] < 0.28) | ((hsv[..., 0] > 0.38) & (hsv[..., 0] < 0.68) & (hsv[..., 1] > 0.3)))
-    sel = (pale & mask[::-1] & (Q[..., 1] > lo + y0 * height) & (Q[..., 1] < lo + y1 * height)
-           & (np.abs(Q[..., 0]) < hw * height) & (np.abs(Q[..., 0]) > 0.22 * hw * height) & (N[::-1, :, 2] > 0.25))
-    if len(v) > 3:
-        sel &= Q[..., 2] > v[3] * height
+    pale = (hsv[..., 2] > 0.5) & ((hsv[..., 1] < 0.3) | ((hsv[..., 0] > 0.38) & (hsv[..., 0] < 0.68) & (hsv[..., 1] > 0.3)))
+    near_eye = np.zeros(mask.shape, bool)
+    for px, py in ((lx, ly), (rx, ry)):
+        cx = centre[0] + (px + 500 - 750) * scale
+        cy = centre[1] + (750 - py) * scale
+        near_eye |= ((Q[..., 0] - cx) / (ew * scale)) ** 2 + ((Q[..., 1] - cy) / (eh * scale)) ** 2 < 1
+    # only the surface seen from the front at that spot, not the back of the head
+    sel = pale & mask[::-1] & near_eye & (N[::-1, :, 2] > 0.2) & (Q[..., 2] > centre[2])
     sel = ndimage.binary_dilation(sel, iterations=1)
     lum = color[sel].mean(1, keepdims=True) / 255
     color = color.copy()

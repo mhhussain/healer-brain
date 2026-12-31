@@ -153,6 +153,73 @@
   "banner": {
    "kind": "prop",
    "subject": "A ceremonial abbey processional banner on a tall wooden pole with a crossbar, a tattered sea-green cloth with a gold bell emblem, a bronze finial, standing upright, front view"
+  },
+  "harbour_night": {
+   "kind": "painting",
+   "subject": "A wide view of a drowned harbour town at night with the tide far out: crooked tarred wooden houses and piers standing on bare wet mud and stone, stranded boats, a tall striped lighthouse at the end of a long stone mole with one warm amber beam, a few amber lamps, moon behind clouds, cold teal shadows",
+   "size": [
+    1536,
+    896
+   ]
+  },
+  "drowned_abbey": {
+   "kind": "painting",
+   "subject": "A wide view of a drowned stone abbey bare at low tide at dusk: broken gothic arches, a leaning bell tower with a great bronze bell, hanging kelp, barnacled walls, wet flagstones reflecting the sky, three small warm amber sanctuary lamps, cold teal light",
+   "size": [
+    1536,
+    896
+   ]
+  },
+  "sea_chart": {
+   "kind": "texture",
+   "subject": "",
+   "size": [
+    1536,
+    1536
+   ]
+  },
+  "portrait_gatewarden": {
+   "kind": "portrait",
+   "subject": "the Gatewarden, a sturdy broad harbour guard, a middle-aged man with a short brown beard, a rounded steel helmet with a narrow brim, a steel-blue padded coat with steel shoulder plates, a brass badge, leather belt, big gauntleted hands and heavy brown boots, warm healthy skin, friendly determined face"
+  },
+  "portrait_lamplighter": {
+   "kind": "portrait",
+   "subject": "the Lamplighter, a young woman who tends the harbour lamps, a bone-white deep hood pushed back off the face, a bone-white and teal-blue travelling habit with a short cape, a small warm amber lamp charm on the belt, leather satchel, brown boots, short neat dark hair, warm healthy skin, friendly determined face"
+  },
+  "portrait_kelpwife": {
+   "kind": "portrait",
+   "subject": "the Kelpwife, a short plump old woman herbalist of the shore, a crown woven of broad green kelp fronds, grey hair in two thick braids behind the shoulders, a layered kelp-green shawl and dress, shell necklace, woven basket pouches on the belt, sturdy clogs, warm healthy skin, friendly determined face"
+  },
+  "portrait_wrecker": {
+   "kind": "portrait",
+   "subject": "the Wrecker, a wiry cocky shipwreck salvager, a man with dark stubble and a grin, a plum-purple bandana tied on the head, a plum-purple open waistcoat over an off-white shirt with rolled sleeves, a wide leather belt with brass buckle and rope, patched dark trousers, tall folded boots, warm healthy skin, friendly determined face"
+  },
+  "portrait_harpooner": {
+   "kind": "portrait",
+   "subject": "the Harpooner, a strong tall woman whaler, an oilskin-yellow fisherman's rain hat with a soft round crown and a very wide floppy brim that is long and droops down behind the neck, tipped back off the face, an oilskin-yellow long waxed coat with big collar, a thick dark knitted jumper, a red braid over the back, leather harness with a rope coil, big sea boots, warm healthy skin, friendly determined face"
+  },
+  "portrait_chandler": {
+   "kind": "portrait",
+   "subject": "the Chandler, a round cheerful candle maker, a man with rosy cheeks and a curly moustache, a burnt-umber wide brimmed hat with three lit stubby candles standing on the brim, a burnt-umber coat, a cream apron with wax drips, bundles of candles on the belt, round boots, warm healthy skin, friendly determined face"
+  },
+  "portrait_hask": {
+   "kind": "portrait",
+   "subject": "mother Hask the Netwife, a huge wide old woman, towering and heavy, round wrinkled face, grey hair in a big tight bun, draped in thick layers of brown fishing nets like a shawl and skirt, strung with round cork floats and green glass floats, a faded plum-red headscarf knot, long patched dress, big bare hands, heavy clogs, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
+  },
+  "portrait_corrow": {
+   "kind": "portrait",
+   "subject": "exciseman Corrow, a very tall thin severe customs officer, long narrow face with a sharp nose, a black tricorn hat, a long dark navy officer's coat down to the ankles with rows of brass buttons, dark red wax seals on ribbons hanging from the chest, white neck cloth, a belt with a ring of keys, buckled boots, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
+  },
+  "portrait_garrow": {
+   "kind": "portrait",
+   "subject": "old Garrow the Shipwright, a massive old man with enormous shoulders and a huge bushy grey beard down to the belly, bald head, a scorched and burnt thick leather apron with glowing-orange singed edges, rolled sleeves, huge tar-blackened forearms and hands, a wide belt with wooden pegs, giant boots, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
+  },
+  "portrait_keeper": {
+   "kind": "portrait",
+   "subject": "the Keeper of the Light, a very tall gaunt lighthouse keeper in a long flared robe shaped like a lighthouse tower with broad horizontal bands of off-white and dark red, a collar like an iron gallery railing, a small black domed cap like a lantern roof, hollow cheeks, long white beard, long thin arms, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
   }
- }
+ },
+ "painting": "{subject}. Painterly stylised game concept art, rich brushwork, moody lamplight against cold teal, tarred wood, rope, verdigris and wet stone, no lettering.",
+ "portrait": "Head and shoulders portrait of {subject}. Facing the viewer at a slight angle, painterly stylised game portrait, chunky storybook character design, rich brushwork, soft warm key light and cool rim light, plain dark teal painted background, no lettering, no frame.",
+ "texture": "Flat top-down scan of a blank old sea chart paper, aged cream parchment with water stains, soft creases and fold lines, faint thin rhumb lines and a very faint small compass rose near one corner, large empty areas, even flat lighting, fills the whole frame edge to edge, no lettering, no objects."
 }

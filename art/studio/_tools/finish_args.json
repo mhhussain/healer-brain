@@ -176,5 +176,58 @@
   "seed": 1,
   "dest": "chandler/candle_staff",
   "args": []
+ },
+ "porter": {
+  "seed": 1,
+  "dest": "porter/model",
+  "args": [
+   "--eyes",
+   "216,300,297,300,20,12"
+  ]
+ },
+ "cantor": {
+  "seed": 3,
+  "dest": "cantor/model",
+  "args": [
+   "--eyes",
+   "215,262,302,264,26,22"
+  ]
+ },
+ "almoner": {
+  "seed": 2,
+  "dest": "almoner/model",
+  "args": [
+   "--eyes",
+   "202,281,306,281,24,20"
+  ]
+ },
+ "net_brother": {
+  "seed": 1,
+  "dest": "net_brother/model",
+  "args": [
+   "--eyes",
+   "216,301,345,300,30,19"
+  ]
+ },
+ "penitent": {
+  "seed": 2,
+  "dest": "penitent/model",
+  "args": [
+   "--eyes",
+   "206,288,297,288,21,14"
+  ]
+ },
+ "prior": {
+  "seed": 2,
+  "dest": "prior/model",
+  "args": [
+   "--eyes",
+   "216,336,303,336,27,20"
+  ]
+ },
+ "banner": {
+  "seed": 1,
+  "dest": "prior/banner",
+  "args": []
  }
 }

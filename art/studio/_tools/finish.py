@@ -168,7 +168,7 @@ if a.eyes:
     scale = np.linalg.norm(hi.bounds[1] - hi.bounds[0]) / 2 * 0.92 / 750
     Q = P[::-1, :, :3]
     hsv = np.asarray(Image.fromarray(color).convert("HSV"), "f4") / 255
-    pale = (hsv[..., 2] > 0.5) & ((hsv[..., 1] < 0.3) | ((hsv[..., 0] > 0.38) & (hsv[..., 0] < 0.68) & (hsv[..., 1] > 0.3)))
+    pale = (hsv[..., 2] > 0.36) & ((hsv[..., 1] < 0.3) | ((hsv[..., 0] > 0.38) & (hsv[..., 0] < 0.68) & (hsv[..., 1] > 0.3)))
     near_eye = np.zeros(mask.shape, bool)
     for px, py in ((lx, ly), (rx, ry)):
         cx = centre[0] + (px + 500 - 750) * scale

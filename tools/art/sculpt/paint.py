@@ -28,10 +28,11 @@ class Mat:
     alt, alt_amt, alt_freq: patches of another colour (rust, verdigris, weed). edge: how worn and
     bright its edges are, edge_col what shows there. blotch: how uneven it is. grain: (freq along
     X, Y, Z, strength) for wood, rope and weave. glow: colour it shines with. fn(p, n, rgb): any
-    pattern of its own. damp: how far weed and wet climb up it from the ground."""
+    pattern of its own. damp: how far weed and wet climb up it from the ground. cavity: how dark its
+    grooves are. bare: how far it ignores the shade of what is round it (the whites of eyes)."""
 
     def __init__(self, base, hi=None, lo=None, alt=None, alt_amt=0.35, alt_freq=9.0, edge=0.5, edge_col=None,
-                 blotch=0.5, freq=7.0, grain=None, glow=None, glow_amt=1.0, fn=None, damp=0.0, shade=1.0, cavity=1.0):
+                 blotch=0.5, freq=7.0, grain=None, glow=None, glow_amt=1.0, fn=None, damp=0.0, shade=1.0, cavity=1.0, bare=0.0):
         self.base = rgb(base)
         b = self.base
         self.hi = rgb(hi) if hi is not None else np.clip(b * 1.32 + np.array([0.075, 0.062, 0.03]), 0, 1).astype(np.float32)
@@ -43,7 +44,7 @@ class Mat:
         self.blotch, self.freq, self.grain = blotch, freq, grain
         self.glow = None if glow is None else rgb(glow)
         self.glow_amt = glow_amt
-        self.fn, self.damp, self.shade, self.cavity = fn, damp, shade, cavity
+        self.fn, self.damp, self.shade, self.cavity, self.bare = fn, damp, shade, cavity, bare
 
 
 WEED = rgb("#3f5a45")
@@ -87,6 +88,7 @@ def colours(p, n, ids, mats, ao, curve, height, seed=0):
         c = _mix(c, m.edge_col, np.clip(m.edge * smoothstep(0.10, 0.55, k) * nz, 0, 1))
         c = c * (1 - 0.55 * m.cavity * smoothstep(0.08, 0.6, -k))[:, None]
         a = ao[at] ** 1.15
+        a = a + (1 - a) * m.bare
         c = c * _mix(DARK * 0.9 + 0.18, np.ones(3, np.float32), a)
         if m.glow is not None:
             g = m.glow * m.glow_amt

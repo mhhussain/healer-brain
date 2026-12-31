@@ -21,10 +21,9 @@ func _initialize() -> void:
 
 func _begin(main: Run, n: int) -> void:
 	await physics_frame
-	for i in main.combat.packs.size():
-		if i != n:
-			for e: Combatant in main.combat.packs[i].units:
-				main.combat.damage(main.player.c, e, 999999.0)
+	for i in n:
+		for e: Combatant in main.combat.packs[i].units:
+			main.combat.damage(main.player.c, e, 999999.0)
 	var pack: Dictionary = main.level.def.packs[n]
 	var to: Vector3 = pack.center - pack.pull_from
 	var at: Vector3 = pack.center - to.limit_length(13.0)

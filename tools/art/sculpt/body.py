@@ -43,7 +43,7 @@ def coat_pull(J, top, bot, share=0.75, soft=0.10):
 # ------------------------------------------------------------------ heads
 
 def head(c, o, s=1.0, skin="skin", dark="skin_dk", eye="eye", jaw=1.0, nose=1.0, brow=1.0, cheek=1.0,
-         mouth="mouth", eye_size=1.0, ears=True, gaunt=0.0, lids=None, brow_mat=None, eye_z=0.0, white=None, tilt=0.0):
+         mouth="mouth", eye_size=1.0, ears=True, gaunt=0.0, lids=None, brow_mat=None, eye_z=0.0, white=None, tilt=0.0, lift=0.0, smile=0.0):
     """A big-featured storybook head centred on o, facing -Y. s sizes it (1 is about 0.44 tall).
     eye glows or not by its material; white puts a pale ball behind a dark pupil."""
     x0, y0, z0 = o
@@ -73,12 +73,12 @@ def head(c, o, s=1.0, skin="skin", dark="skin_dk", eye="eye", jaw=1.0, nose=1.0,
         c.add(E(0.080, -0.168, ez + 0.012, 0.050 * eye_size, 0.044, 0.042 * eye_size).sym().within(
             half((0, 0, z0 + (ez + 0.010) * s), (0.0, -0.25, -1))), lids, "head")
     if brow_mat:
-        c.add(C((0.030, -0.232, 0.066 + eye_z), (0.135, -0.180, 0.080 + eye_z + 0.02 * tilt), 0.016 * brow, 0.011 * brow).sym(), brow_mat, "head", k=0.008)
+        c.add(C((0.034, -0.228, 0.070 + eye_z + lift), (0.135, -0.176, 0.080 + eye_z + lift + 0.02 * tilt), 0.016 * brow, 0.011 * brow).sym(), brow_mat, "head", k=0.008)
     c.add(C((0, -0.205, 0.035), (0, -0.245 - 0.025 * (nose - 1), -0.050), 0.020 * nose, 0.040 * nose), skin, "head", k=0.03 * s)
     c.add(E(0.030 * nose, -0.222, -0.058, 0.022 * nose, 0.024, 0.020 * nose).sym(), skin, "head", k=0.018 * s)
     if mouth:
-        c.sub(tube([(x0 - 0.062 * s * jaw, y0 - 0.165 * s, z0 - 0.122 * s), (x0, y0 - 0.215 * s, z0 - 0.114 * s),
-                    (x0 + 0.062 * s * jaw, y0 - 0.165 * s, z0 - 0.122 * s)], 0.011 * s), mouth, k=0.012 * s)
+        c.sub(tube([(x0 - 0.062 * s * jaw, y0 - 0.165 * s, z0 - (0.122 - 0.022 * smile) * s), (x0, y0 - 0.215 * s, z0 - 0.114 * s),
+                    (x0 + 0.062 * s * jaw, y0 - 0.165 * s, z0 - (0.122 - 0.022 * smile) * s)], 0.011 * s), mouth, k=0.012 * s)
     if ears:
         c.add(E(0.205, 0.015, -0.02, 0.026, 0.045, 0.062).sym(), skin, "head", k=0.02 * s)
         c.sub(E(0.232, 0.002, -0.015, 0.016, 0.022, 0.034).sym(), dark, k=0.012 * s)
@@ -258,3 +258,13 @@ def net_lines(p, size, line=0.16, about=(0, 0), wrapr=0.3):
     v = p[:, 2]
     a, b = np.abs(np.sin((u + v) / size * math.pi)), np.abs(np.sin((u - v) / size * math.pi))
     return 1 - smoothstep(line * 0.7, line * 1.4, np.minimum(a, b))
+
+
+def brim_disc(R, t, wave=0.0, n=3, phase=1.0):
+    """A hat's brim: a flat round about Z, t thick each way, its edge waving up and down."""
+    def d(p):
+        r = np.hypot(p[:, 0], p[:, 1])
+        up = wave * np.sin(np.arctan2(p[:, 1], p[:, 0]) * n + phase) * (r / R) ** 2
+        q = np.stack([np.abs(p[:, 2] - up) - t + 0.008, r - R + 0.008], 1)
+        return (np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - 0.008).astype(np.float32)
+    return fn(d, (-R, -R, -t - wave), (R, R, t + wave))

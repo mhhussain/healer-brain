@@ -6,7 +6,7 @@ Everything here is a starter set: stand-ins from free packs and from a synthesis
 
 - Figures (`characters/`): KayKit Adventurers and KayKit Skeletons character packs by Kay Lousberg, [kaylousberg.com](https://www.kaylousberg.com). Licence CC0.
 - Fourfold's own sculpted figures: every file in the table under Figures marked **sculpted** is made from scratch for the game by the scripts in `tools/art/sculpt/`, on the KayKit skeleton and with KayKit's CC0 clips (some of them adjusted). No other third-party art is in them.
-- Fourfold's own art: `characters/warden.glb`, `characters/porter.glb` and `props/lamp.glb` are made from scratch for the game by the scripts in `tools/art/shapes/`. The two figures are built on the KayKit skeleton and play KayKit's CC0 clips; no other third-party art is in them.
+- `props/lamp.glb` is made from scratch for the game by `tools/art/shapes/lamp.py`.
 - Room pieces (`kit/`): KayKit Dungeon Remastered by Kay Lousberg. Licence CC0.
 
 - Sound effects (`sound/`), all CC0, from OpenGameArt:
@@ -16,26 +16,26 @@ Everything here is a starter set: stand-ins from free packs and from a synthesis
   - [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) and [51 UI sound effects](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) by Kenney: `strike_3`, `ui_click`.
 - Every other sound, and all the music (`music/`), is made by `tools/audio/make_audio.py`, to the recipe the first, TypeScript version of the game used.
 
-CC0 asks for nothing; the credit is a courtesy. The figures are recoloured, re-geared and cut down to six clips by `tools/art/make_figures.py`.
+CC0 asks for nothing; the credit is a courtesy. The KayKit figures still in use (Brother Krogg, Sister Velisse, Abbot Sulmar and the Brineling) are recoloured, re-geared and cut down to six clips by `tools/art/make_figures.py`.
 
 ## Figures: `characters/`
 
 One `.glb` per hero and enemy. Which file belongs to whom is the table in `scripts/figures.gd`:
 
-| Who | File | Stand-in |
+| Who | File | Look |
 |---|---|---|
-| The Gatewarden (`warden`) | `warden.glb` | **Fourfold's own**: steel-blue tabard, round helm, sword and round shield |
-| The Lamplighter (`mender`) | `lamplighter.glb` | Mage in teal, staff |
-| The Kelpwife (`bloomweaver`) | `kelpwife.glb` | Hooded rogue in green, staff |
-| The Wrecker (`duelist`) | `wrecker.glb` | Barbarian in plum, two axes |
-| The Harpooner (`ranger`) | `harpooner.glb` | Rogue in oilskin yellow, crossbow |
-| The Chandler (`pyromancer`) | `chandler.glb` | Mage in umber, wand and book |
-| Drowned Porter (`brute`) | `porter.glb` | **Fourfold's own**: hunched drowned monk, rope coil, glowing eyes, the abbey's great iron key |
-| Penitent (`berserker`) | `penitent.glb` | Bare skeleton, two blades |
-| Brine Cantor (`hexer`) | `cantor.glb` | Skeleton mage in violet, staff |
-| Tide Almoner (`shaman`) | `almoner.glb` | Skeleton mage in green |
-| Net-Brother (`archer`) | `net_brother.glb` | Hooded skeleton in blue, crossbow |
-| The Prior (`overseer`) | `prior.glb` | Skeleton warrior in gold, blade and shield |
+| The Gatewarden (`warden`) | `warden.glb` | **sculpted**: kettle helm, blue tabard with a tower on it, mace and round shield |
+| The Lamplighter (`mender`) | `lamplighter.glb` | **sculpted**: teal hood and mantle over a bone robe, a street lamp for a staff |
+| The Kelpwife (`bloomweaver`) | `kelpwife.glb` | **sculpted**: crown of kelp and coral, kelp shawl, a crook with the tide's light in it |
+| The Wrecker (`duelist`) | `wrecker.glb` | **sculpted**: plum coat, spotted bandana, eye patch, cutlass and boarding axe |
+| The Harpooner (`ranger`) | `harpooner.glb` | **sculpted**: yellow oilskins and sou'wester, a harpoon to throw and three on her back |
+| The Chandler (`pyromancer`) | `chandler.glb` | **sculpted**: candles alight on his hat, umber coat, a caged candle on a staff |
+| Drowned Porter (`brute`) | `porter.glb` | **sculpted**: a sea-chest roped to his back, brown habit, the abbey's great iron key |
+| Penitent (`berserker`) | `penitent.glb` | **sculpted**: a wooden yoke with snapped chains, red bandages, two sickles |
+| Brine Cantor (`hexer`) | `cantor.glb` | **sculpted**: violet habit and tall hood, a tuning fork for a staff, a hymnal |
+| Tide Almoner (`shaman`) | `almoner.glb` | **sculpted**: broad green hat, green scapular, a bowl of glowing alms |
+| Net-Brother (`archer`) | `net_brother.glb` | **sculpted**: blue hood, a net worn as a cloak, a bow that shoots barbed hooks |
+| The Prior (`overseer`) | `prior.glb` | **sculpted**: mitre and dark cope edged in gold, the abbey's banner |
 | Brineling (`hatchling`) | `brineling.glb` | Small bare skeleton |
 | Brother Krogg | `krogg.glb` | Giant skeleton warrior, two axes |
 | Sister Velisse | `velisse.glb` | Giant hooded skeleton in pale teal |
@@ -139,20 +139,9 @@ blender -b -P tools/art/make_kit.py -- ~/fourfold-art/kits game/assets/kit
 godot --headless --path game --import
 ```
 
-Who wears what, in which colours and at what height, is the `CAST` table at the top of `make_figures.py`; add a name after the folders to build only that figure. `warden` and `porter` are still in that table, so building every figure this way puts the old stand-ins back over Fourfold's own; name the figures you want instead.
+Who wears what, in which colours and at what height, is the `CAST` table at the top of `make_figures.py`; add names after the folders to build only those figures. Only `krogg`, `velisse`, `sulmar` and `brineling` still come from it: name them, or the old stand-ins go back over Fourfold's own.
 
-Fourfold's own figures and props are built from shapes by `tools/art/shapes/` with Blender run as a Python module (no Blender install needed). They write previews beside the model, so build into a folder of their own and copy the `.glb` across:
-
-```sh
-pip install bpy==5.2.5 numpy pillow                                    # Python 3.13
-python tools/art/shapes/figure.py ~/fourfold-art/kits /tmp/shapes warden porter
-python tools/art/shapes/lamp.py /tmp/shapes
-cp /tmp/shapes/warden.glb /tmp/shapes/porter.glb game/assets/characters/
-cp /tmp/shapes/lamp.glb game/assets/props/
-godot --headless --path game --import
-```
-
-Each figure's parts, colours, height and attack clip are in `tools/art/shapes/figures_def.py`.
+The lamp is built from shapes by `tools/art/shapes/lamp.py`, with Blender run as a Python module (`pip install bpy==5.2.5 numpy pillow`, Python 3.13).
 
 ### The sculpted figures
 

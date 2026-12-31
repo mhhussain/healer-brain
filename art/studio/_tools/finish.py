@@ -14,6 +14,8 @@ ap.add_argument("--faces", type=int, default=60000)
 ap.add_argument("--size", type=int, default=2048)
 ap.add_argument("--eyes", help="lx,ly,rx,ry,w,h: the two eye centres and half sizes in pixels of the left panel of face.py; tints the pale or teal texels there and makes them glow")
 ap.add_argument("--square", action="store_true", help="turn a flat prop about the vertical so its broad face looks along +Z")
+ap.add_argument("--warm", action="store_true", help="make bright amber texels (flames, lamp glass) glow")
+ap.add_argument("--glass", action="store_true", help="tint pale window panes lamp amber and make them glow")
 a = ap.parse_args()
 np.random.seed(0)
 
@@ -115,6 +117,24 @@ if a.eyes:
     color[sel] = np.clip(lum * np.array([95, 255, 222]), 0, 255)
     glow = np.where(sel[..., None], color, 0).astype("u1")
     print("eye texels", int(sel.sum()))
+
+
+if a.warm:
+    hsv = np.asarray(Image.fromarray(color).convert("HSV"), "f4") / 255
+    sel = mask[::-1] & (hsv[..., 0] > 0.04) & (hsv[..., 0] < 0.18) & (hsv[..., 2] > 0.85) & (hsv[..., 1] > 0.3)
+    lamp = np.where(sel[..., None], color, 0).astype("u1")
+    glow = lamp if glow is None else np.maximum(glow, lamp)
+    print("warm texels", int(sel.sum()))
+
+
+if a.glass:
+    hsv = np.asarray(Image.fromarray(color).convert("HSV"), "f4") / 255
+    sel = mask[::-1] & (hsv[..., 2] > 0.6) & (hsv[..., 1] < 0.2)
+    sel = ndimage.binary_dilation(sel, iterations=2) & (hsv[..., 2] > 0.5) & (hsv[..., 1] < 0.3)
+    color = color.copy()
+    color[sel] = np.clip(color[sel].mean(1, keepdims=True) * np.array([1.08, 0.74, 0.28]), 0, 255)
+    glow = np.where(sel[..., None], color, 0).astype("u1")
+    print("glass texels", int(sel.sum()))
 
 
 def jpg(x, q=90):

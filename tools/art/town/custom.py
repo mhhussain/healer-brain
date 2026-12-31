@@ -271,6 +271,30 @@ def carpet(p):
 
 
 @piece()
+def chequer(p):
+    """The exchequer's own board, let into the floor: 8 by 5 m of slate and pale stone that money
+    was counted out on, in a brass line."""
+    for i in range(8):
+        for j in range(5):
+            p.box(0.98, 0.010, 0.98, at=(i - 3.5, 0, j - 2.0), col="slate" if (i + j) % 2 else "stone_lt", tex="flags", bevel=0, vary=0.16)
+    for s in (-1, 1):
+        p.box(8.5, 0.012, 0.10, at=(0, 0, s * 2.68), col="mustard", tex="metal", bevel=0, along="x")
+        p.box(0.10, 0.012, 5.46, at=(s * 4.2, 0, 0), col="mustard", tex="metal", bevel=0, along="z")
+        for t in (-1, 1):
+            p.face([[s * 4.2 - 0.3, 0.013, t * 2.68], [s * 4.2, 0.013, t * 2.68 + 0.3], [s * 4.2 + 0.3, 0.013, t * 2.68], [s * 4.2, 0.013, t * 2.68 - 0.3]], "red_dk", "flags")
+
+
+@piece()
+def bay_marks(p):
+    """A storage bay painted on the bricks, 5 by 3.6 m, with a pallet's worth of boards left in it."""
+    for s in (-1, 1):
+        p.box(5.0, 0.008, 0.11, at=(0, 0, s * 1.8), col="mustard", tex="crust", bevel=0, along="x")
+        p.box(0.11, 0.008, 3.6, at=(s * 2.45, 0, 0), col="mustard", tex="crust", bevel=0, along="z")
+    for i in range(5):
+        p.box(2.2, 0.014, 0.26, at=(-0.7, 0, -0.9 + i * 0.36), col="drift_dk", tex="planks", bevel=0, along="x", vary=0.25)
+
+
+@piece()
 def pillar_ledger(p):
     """A column with a ring of desk and shelves built round it."""
     p.lathe([(1.02, 0), (1.02, 0.12), (0.95, 0.16)], 12, col="tar", tex="planks", smooth=False)

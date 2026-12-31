@@ -143,11 +143,12 @@ const FURNITURE := {
 		["desk_tall", "W", 5.0, 0], ["desk_tall", "W", 9.4, 0], ["ledger_stack", "W", 13.0, 0], ["desk_tall", "W", 17.0, 0], ["coin_chest", "W", 23.0, 0],
 		["desk_tall", "S", 22.0, 0], ["ledger_stack", "S", 27.0, 0], ["desk_tall", "S", 32.0, 0], ["coin_chest", "S", 38.0, 0], ["ledger_stack", "S", 4.0, 0],
 		["coin_chest", "E", 9.4, 0], ["coin_chest", "E", 18.4, 0], ["weigh_scales", "E", 21.6, 0], ["ledger_stack", "E", 26.8, 0],
-		["papers", "F", 9.0, 10.0], ["papers", "F", 28.0, 14.0], ["papers", "F", 34.0, 24.0, {"turn": 70}], ["papers", "F", 22.0, 24.6, {"turn": 140}], ["papers", "F", 5.0, 21.0, {"turn": 210}],
+		["chequer", "F", 32.0, 13.0], ["chequer", "F", 7.2, 15.5, {"turn": 90}], ["papers", "F", 9.0, 10.0], ["papers", "F", 28.0, 14.0], ["papers", "F", 34.0, 24.0, {"turn": 70}], ["papers", "F", 22.0, 24.6, {"turn": 140}], ["papers", "F", 5.0, 21.0, {"turn": 210}],
 	],
 	"N3": [
 		["rails", "F", 15.0, 28.0, {"turn": 90}], ["rails", "F", 15.0, 24.0, {"turn": 90}], ["rails", "F", 15.0, 20.0, {"turn": 90}], ["rails", "F", 15.0, 16.0, {"turn": 90}], ["rails", "F", 15.0, 12.0, {"turn": 90}], ["rails", "F", 15.0, 8.0, {"turn": 90}], ["rails", "F", 15.0, 4.0, {"turn": 90}],
 		["rails", "F", 19.0, 14.0], ["rails", "F", 23.0, 14.0], ["rails", "F", 27.0, 14.0], ["rails", "F", 31.0, 14.0], ["rails", "F", 35.0, 14.0], ["rails", "F", 39.0, 14.0],
+		["bay_marks", "F", 21.5, 21.6], ["bay_marks", "F", 28.0, 21.6], ["bay_marks", "F", 34.5, 21.6], ["bay_marks", "F", 21.5, 7.0], ["bay_marks", "F", 28.0, 7.0], ["bay_marks", "F", 34.5, 7.0], ["bay_marks", "F", 7.0, 8.0, {"turn": 90}], ["bay_marks", "F", 7.0, 20.0, {"turn": 90}],
 		["tax_chests", "W", 5.0, 0], ["barrels_a", "W", 11.0, 0], ["crates_a", "W", 16.6, 0], ["tax_chests", "W", 23.0, 0], ["sacks_a", "W", 27.6, 0],
 		["barrels_a", "S", 4.0, 0], ["crates_a", "S", 21.0, 0], ["barrels_a", "S", 26.0, 0], ["tax_chests", "S", 32.0, 0], ["sacks_a", "S", 38.0, 0],
 		["weigh_scales", "N", 27.6, 0], ["weigh_scales", "E", 17.0, 0], ["desk_tall", "E", 24.0, 0], ["desk_tall", "E", 20.6, 0], ["ledger_stack", "E", 27.4, 0],
@@ -310,7 +311,7 @@ const HEIGHTS := {
 }
 
 ## Pieces that throw no shade worth painting.
-const NO_SHADE := {"floor_planks": true, "drain": true, "weed_patch": true, "quay_stone": true, "quay_ladder": true, "quay_chain": true, "quay_pile": true, "coil": true, "gutter": true, "fish_spill": true, "mosaic": true, "gull_sits": true, "bunting": true, "sea_stair": true, "quay_rock": true, "net_spread": true, "salt_pan": true, "ash_grate": true, "web_floor": true, "paving_cross": true, "carpet": true, "papers": true, "rails": true, "seal_floor": true, "rope_line": true, "keel_track": true, "shavings": true, "sawdust": true, "saw_pit": true, "slip": true, "pier_deck": true, "light_floor": true, "washing": true, "life_ring": true}
+const NO_SHADE := {"chequer": true, "bay_marks": true, "floor_planks": true, "drain": true, "weed_patch": true, "quay_stone": true, "quay_ladder": true, "quay_chain": true, "quay_pile": true, "coil": true, "gutter": true, "fish_spill": true, "mosaic": true, "gull_sits": true, "bunting": true, "sea_stair": true, "quay_rock": true, "net_spread": true, "salt_pan": true, "ash_grate": true, "web_floor": true, "paving_cross": true, "carpet": true, "papers": true, "rails": true, "seal_floor": true, "rope_line": true, "keel_track": true, "shavings": true, "sawdust": true, "saw_pit": true, "slip": true, "pier_deck": true, "light_floor": true, "washing": true, "life_ring": true}
 
 ## What each pillar is, in the order of Levels.TOLL_PILLARS, and how far it is turned.
 const PILLARS := [

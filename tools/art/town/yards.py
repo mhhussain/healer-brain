@@ -182,12 +182,14 @@ def pillar_keel(p):
 
 @piece()
 def keel_track(p):
-    """Greased ways let into the street, 4 m: boats were run down them to the water."""
-    for s in (-1, 1):
-        p.box(4.0, 0.018, 0.3, at=(0, 0, s * 0.95), col="drift", bevel=0.006, along="x")
-        p.box(4.0, 0.0195, 0.07, at=(0, 0, s * 0.80), col="iron_dk", tex="metal", bevel=0, along="x")
-    for i in range(4):
-        p.box(0.24, 0.012, 2.6, at=(-1.5 + i, 0, 0), col="drift_dk", bevel=0.003, along="z")
+    """Where keels are laid: one long tarred baulk let flush into the street, 4 m of it, on broad
+    blocks worn pale by a hundred hulls."""
+    for i in range(2):
+        p.box(1.15, 0.012, 1.9, at=(-1.0 + i * 2.0, 0, 0), col="drift", tex="planks", bevel=0, along="z", vary=0.16)
+        p.box(0.10, 0.013, 1.9, at=(-1.0 + i * 2.0 + 0.5, 0, 0), col="tar", bevel=0, along="z")
+        p.box(0.10, 0.013, 1.9, at=(-1.0 + i * 2.0 - 0.5, 0, 0), col="tar", bevel=0, along="z")
+    p.box(4.0, 0.017, 0.62, at=(0, 0, 0), col="drift_dk", tex="planks", bevel=0, along="x")
+    p.box(4.0, 0.0185, 0.12, at=(0, 0, 0), col="iron_dk", tex="metal", bevel=0, along="x")
 
 
 @piece()

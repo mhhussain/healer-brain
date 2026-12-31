@@ -379,7 +379,7 @@ Count: 1 for a Deckhand, 4 for a Tide Crier, 5 for a Shipwright's Mate and a Dre
 - A level may have **gates**, **patrols** and its own **time limit**.
 - Telegraphed zones may be a **lane**, may **stay** and go on burning after they land, may **move with a unit**, may **turn**, and may be a place to **shelter** in.
 - An aura may **hold** a unit fast. An enemy may be a thing that only stands there (a net), may **guard its front**, and may pick the hero **furthest off**.
-- The cast wear the Abbey's figures, washed with a colour of their own, until they have figures made for them.
+- The cast have figures of their own, listed in `game/assets/README.md`.
 
 ## 7c. Gear and teams
 

@@ -5,7 +5,8 @@ extends SceneTree
 # the repo root:
 #   godot --path game -s tests/tools/lineup.gd --write-movie "$PWD/build/shots/l.png" --fixed-fps 60 --quit-after 40 -- attack 15 0
 # The last words are the clip (idle if left out), how many metres tall the view is, and how far
-# the figures are turned away from the camera, in degrees.
+# the figures are turned away from the camera, in degrees. A fourth word, tollhaven, stands up
+# Tollhaven's enemies and bosses in place of the heroes and the Abbey's.
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -37,16 +38,22 @@ func _initialize() -> void:
 	var back := Vector3(across.z, 0, -across.x)
 	var heroes: Array = Heroes.ALL
 	_turn = float(args[2]) if args.size() > 2 else 0.0
+	if args.size() > 3 and args[3] == "tollhaven":
+		_row(stage, ["deckhand", "crier", "mate", "dredger", "net", "hexer", "shaman", "archer", "brute", "berserker", "overseer"], across, back * -2.8, clip)
+		_row(stage, ["hask", "corrow", "garrow", "keeper"], across, back * 2.6, clip)
+		return
 	_row(stage, heroes, across, back * -2.6, clip)
 	var enemies := ["hatchling", "hexer", "shaman", "archer", "brute", "berserker", "overseer", "krogg", "velisse", "sulmar"]
 	_row(stage, enemies, across, back * 2.4, clip)
 
 
+const BIG := ["krogg", "velisse", "sulmar", "hask", "corrow", "garrow", "keeper"]
+
 var _turn := 0.0
 
 
 func _row(stage: Node3D, ids: Array, across: Vector3, at: Vector3, clip: String) -> void:
-	var widths: Array = ids.map(func(id: String) -> float: return 3.6 if id in ["krogg", "velisse", "sulmar"] else 2.3)
+	var widths: Array = ids.map(func(id: String) -> float: return 3.6 if id in BIG else 2.3)
 	var total: float = widths.reduce(func(a: float, b: float) -> float: return a + b, 0.0)
 	var x := -total / 2.0
 	for i in ids.size():

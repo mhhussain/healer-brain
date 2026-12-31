@@ -2,7 +2,8 @@ extends GutTest
 
 # Milestone 8: the starter figures and room pieces, and how units and the level wear them.
 
-const ENEMIES := ["brute", "hexer", "archer", "shaman", "berserker", "overseer", "hatchling", "krogg", "velisse", "sulmar"]
+const ENEMIES := ["brute", "hexer", "archer", "shaman", "berserker", "overseer", "hatchling", "krogg", "velisse", "sulmar",
+	"deckhand", "crier", "mate", "dredger", "hask", "net", "corrow", "garrow", "keeper"]
 
 var main: Run
 var hero: Unit
@@ -46,6 +47,12 @@ func test_every_hero_and_enemy_has_a_figure_with_the_six_clips():
 		assert_eq(player.get_animation("run").loop_mode, Animation.LOOP_LINEAR, id + " runs on a loop")
 		assert_eq(player.get_animation("fall").loop_mode, Animation.LOOP_NONE, id + " falls once")
 		figure.free()
+
+
+func test_no_two_kinds_share_a_figure():
+	var files := Figures.FILES.values()
+	for file: String in files:
+		assert_eq(files.count(file), 1, file + ".glb belongs to one kind only")
 
 
 func test_a_unit_with_no_figure_keeps_the_capsule():

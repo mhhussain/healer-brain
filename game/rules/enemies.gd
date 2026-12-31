@@ -314,7 +314,7 @@ static func _sulmar() -> EnemyDef:
 static func _deckhand() -> EnemyDef:
 	return EnemyDef.make({
 		"id": "deckhand", "name": "Drowned Deckhand", "hp": 750.0, "count": 1, "radius": 0.5, "reach": 2.3, "priority": 1,
-		"auto_dmg": 22.0, "auto_interval": 1.4, "auto_type": "phys", "tint": Color(0.7, 0.86, 1.0),
+		"auto_dmg": 22.0, "auto_interval": 1.4, "auto_type": "phys",
 	})
 
 
@@ -333,7 +333,7 @@ static func _crier() -> EnemyDef:
 		c.engage(pack, who)
 	return EnemyDef.make({
 		"id": "crier", "name": "Tide Crier", "hp": 1700.0, "count": 4, "radius": 0.6, "reach": 24.0, "priority": 3,
-		"auto_dmg": 30.0, "auto_interval": 2.0, "auto_type": "magic", "tint": Color(1.0, 0.88, 0.6),
+		"auto_dmg": 30.0, "auto_interval": 2.0, "auto_type": "magic",
 		"abilities": [cry],
 	})
 
@@ -341,7 +341,7 @@ static func _crier() -> EnemyDef:
 static func _mate() -> EnemyDef:
 	return EnemyDef.make({
 		"id": "mate", "name": "Shipwright's Mate", "hp": 3000.0, "count": 5, "radius": 0.8, "reach": 2.3, "priority": 1,
-		"auto_dmg": 52.0, "auto_interval": 1.6, "auto_type": "phys", "front_guard": 0.6, "tint": Color(0.62, 0.58, 0.55),
+		"auto_dmg": 52.0, "auto_interval": 1.6, "auto_type": "phys", "front_guard": 0.6,
 		"abilities": [_buster("Caulking Maul", "maul", 11.0, 6.0, 260.0, 3)],
 	})
 
@@ -360,7 +360,7 @@ static func _dredger() -> EnemyDef:
 		c.damage(e, t, 130.0, "phys")
 	return EnemyDef.make({
 		"id": "dredger", "name": "Dredger", "hp": 2600.0, "count": 5, "radius": 0.75, "reach": 2.3, "priority": 2,
-		"auto_dmg": 44.0, "auto_interval": 1.5, "auto_type": "phys", "tint": Color(0.66, 0.95, 0.7),
+		"auto_dmg": 44.0, "auto_interval": 1.5, "auto_type": "phys",
 		"abilities": [hook],
 	})
 
@@ -415,7 +415,7 @@ static func _hask() -> EnemyDef:
 				c.damage(e, h, 280.0, "phys", {"no_beam": true})
 	return EnemyDef.make({
 		"id": "hask", "name": "Mother Hask", "hp": 24000.0, "boss": true, "radius": 1.4, "reach": 2.6, "priority": 0,
-		"auto_dmg": 86.0, "auto_interval": 1.6, "auto_type": "phys", "tint": Color(0.75, 1.0, 0.85),
+		"auto_dmg": 86.0, "auto_interval": 1.6, "auto_type": "phys",
 		"abilities": [haul, net, _buster("Gutting Knife", "gut", 13.0, 10.0, 520.0, 3)],
 		"on_death": _nets_fall,
 	})
@@ -472,7 +472,7 @@ static func _corrow() -> EnemyDef:
 		c.alert("%s is seized. Carry it clear of the others!" % marked.name)
 	return EnemyDef.make({
 		"id": "corrow", "name": "Exciseman Corrow", "hp": 25000.0, "boss": true, "radius": 1.45, "reach": 2.6, "priority": 0,
-		"auto_dmg": 92.0, "auto_interval": 1.7, "auto_type": "phys", "tint": Color(0.82, 0.8, 1.0),
+		"auto_dmg": 92.0, "auto_interval": 1.7, "auto_type": "phys",
 		"abilities": [tally, open, seize, _buster("Stamp and Seal", "stamp", 14.0, 6.0, 640.0)],
 	})
 
@@ -496,7 +496,7 @@ static func _garrow() -> EnemyDef:
 				"linger": 26.0, "linger_dmg": 75.0})
 	return EnemyDef.make({
 		"id": "garrow", "name": "Old Garrow", "hp": 27000.0, "boss": true, "radius": 1.5, "reach": 2.6, "priority": 0,
-		"auto_dmg": 94.0, "auto_interval": 1.6, "auto_type": "phys", "tint": Color(1.0, 0.82, 0.68),
+		"auto_dmg": 94.0, "auto_interval": 1.6, "auto_type": "phys",
 		"abilities": [launch, pitch, _buster("The Adze", "adze", 15.0, 8.0, 600.0)],
 	})
 
@@ -546,6 +546,6 @@ static func _keeper() -> EnemyDef:
 			c.damage(e, h, 55.0, "magic", {"no_beam": true})
 	return EnemyDef.make({
 		"id": "keeper", "name": "The Keeper of the Light", "hp": 31000.0, "boss": true, "radius": 1.5, "reach": 2.6, "priority": 0,
-		"auto_dmg": 88.0, "auto_interval": 1.7, "auto_type": "phys", "tint": Color(1.0, 0.95, 0.7),
+		"auto_dmg": 88.0, "auto_interval": 1.7, "auto_type": "phys",
 		"abilities": [out, beam, undertow],
 	})

@@ -140,6 +140,8 @@ func _dress(def_id: String) -> void:
 	visual.add_child(figure)
 	body.visible = false
 	nose.visible = false
+	# hats and gear stand taller than the rules' idea of it: its bars and bubbles go above them
+	height = maxf(height, Figures.top_of(figure) * 0.95)
 	_figure_mats = Figures.own_materials(figure)
 	_anim = figure.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _anim:

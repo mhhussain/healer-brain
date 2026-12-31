@@ -17,6 +17,8 @@ Godot **4.7.2**, GDScript, Compatibility renderer. CI uses the same version (`.g
   - `hitches.gd`: lets the AI play in a window and prints frames that took too long.
   - `screens.gd`: walks the app through its screens, the route planner among them, for `--write-movie`. With `gear` as a third word it walks the screens for gear instead.
   - `lineup.gd`: stands the whole cast in two rows playing one clip, for `--write-movie`.
+  - `figure_sheet.gd`: one sheet of one figure straight from its `.glb`, near and at the game's angle, in each clip.
+  - `fight.gd`: puts the party in front of one of Tollhaven's packs or bosses, for `--write-movie`.
   - `voice_manifest.gd`: writes the list of voice lines from the story.
   - `full_save.gd`: writes the save with everything in it (see "A save with everything in it").
   - `level_check.gd`: looks over a level's packs (can each be stood at, seen and pulled, how near its neighbours are) and says which packs the safe way could leave standing.

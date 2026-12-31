@@ -5,6 +5,7 @@ Everything here is a starter set: stand-ins from free packs and from a synthesis
 ## Credits
 
 - Figures (`characters/`): KayKit Adventurers and KayKit Skeletons character packs by Kay Lousberg, [kaylousberg.com](https://www.kaylousberg.com). Licence CC0.
+- Fourfold's own sculpted figures: every file in the table under Figures marked **sculpted** is made from scratch for the game by the scripts in `tools/art/sculpt/`, on the KayKit skeleton and with KayKit's CC0 clips (some of them adjusted). No other third-party art is in them.
 - Fourfold's own art: `characters/warden.glb`, `characters/porter.glb` and `props/lamp.glb` are made from scratch for the game by the scripts in `tools/art/shapes/`. The two figures are built on the KayKit skeleton and play KayKit's CC0 clips; no other third-party art is in them.
 - Room pieces (`kit/`): KayKit Dungeon Remastered by Kay Lousberg. Licence CC0.
 
@@ -40,21 +41,21 @@ One `.glb` per hero and enemy. Which file belongs to whom is the table in `scrip
 | Sister Velisse | `velisse.glb` | Giant hooded skeleton in pale teal |
 | Abbot Sulmar | `sulmar.glb` | Giant skeleton mage in dark gold, staff |
 
-Tollhaven's cast have no files of their own yet. Each wears one of the Abbey's, washed with a colour set on the enemy (`tint` in `rules/enemies.gd`) so that the two can be told apart:
+Tollhaven's cast, all **sculpted**:
 
-| Who | Wears | Washed |
+| Who | File | Look |
 |---|---|---|
-| Drowned Deckhand (`deckhand`) | `penitent.glb` | pale blue |
-| Tide Crier (`crier`) | `cantor.glb` | yellow |
-| Shipwright's Mate (`mate`) | `porter.glb` | tar grey |
-| Dredger (`dredger`) | `net_brother.glb` | green |
-| Mother Hask (`hask`) | `velisse.glb` | sea green |
-| Exciseman Corrow (`corrow`) | `krogg.glb` | lilac |
-| Old Garrow (`garrow`) | `krogg.glb` | tan |
-| The Keeper of the Light (`keeper`) | `sulmar.glb` | pale gold |
-| A net (`net`) | none | the grey capsule |
+| Drowned Deckhand (`deckhand`) | `deckhand.glb` | striped jersey, blue knitted cap, a belaying pin for a club |
+| Tide Crier (`crier`) | `crier.glb` | mustard coat, tall hat with a red plume, great brass bell, the hours on a scroll |
+| Shipwright's Mate (`mate`) | `mate.glb` | orange kerchief, pitch to the elbows, a shield of tarred boards, a caulking maul |
+| Dredger (`dredger`) | `dredger.glb` | copper diving helmet, green oilskins, a four-fluked grapple and its chain |
+| Mother Hask (`hask`) | `hask.glb` | bell of a skirt in netting, red headscarf, a lave net on two poles at her back, hauling hook |
+| Exciseman Corrow (`corrow`) | `corrow.glb` | three-cornered hat, caped coat, brass scales on a beam behind him, ledger, a stamp for a hammer |
+| Old Garrow (`garrow`) | `garrow.glb` | half a red boat on his back, leather apron, adze, a pot of burning pitch |
+| The Keeper of the Light (`keeper`) | `keeper.glb` | a lighthouse in cloth, the lantern room for a head, a great snuffer |
+| A net (`net`) | `net.glb` | a cone of open netting that the hero inside can be seen through; its clips are made by hand |
 
-To give one a figure of its own, save the file in `characters/`, name it in the table in `scripts/figures.gd`, and set its `tint` back to white.
+An enemy can still wear another's file: name that file for it in `scripts/figures.gd` and give it a colour to be washed with (`tint` in `rules/enemies.gd`).
 
 ### To replace one
 
@@ -65,7 +66,7 @@ Save your `.glb` over the file of the same name and let Godot import it. Nothing
 
 A figure that borrows another's clips as an animation library called `shared` works too: the game looks for `run`, then `shared/run`. A hero or enemy with no file is drawn as the old grey capsule.
 
-Each `.glb` has a `_colour.png` beside it, which Godot writes when it imports the file; figures with glowing parts (eyes, a gem) have a `_glow.png` too. Commit them all, with their `.import` files. Godot names these pictures after the file and the image inside it, so the images in a `.glb` should be called `colour` and `glow` (the scripts in `tools/art/shapes/` do this).
+Each `.glb` has a `_colour.png` (`_colour.jpg` for the sculpted ones) beside it, which Godot writes when it imports the file; figures with glowing parts (eyes, a gem) have a `_glow.png` too. Commit them all, with their `.import` files. Godot names these pictures after the file and the image inside it, so the images in a `.glb` should be called `colour` and `glow` (the scripts in `tools/art/` do this). The sculpted figures' pictures are imported as lossy (`compress/mode=1` in their `.import` files) to keep the download small.
 
 ## Props: `props/`
 
@@ -152,6 +153,19 @@ godot --headless --path game --import
 ```
 
 Each figure's parts, colours, height and attack clip are in `tools/art/shapes/figures_def.py`.
+
+### The sculpted figures
+
+`tools/art/sculpt/` makes a figure the way a sculptor would, but in numbers. `sdf.py` adds, cuts, wraps and melts together solid shapes described by distance; `body.py` has the parts most figures share (heads, hands, sleeves, boots, barnacles, rope); `cast_*.py` holds the figures themselves; `build.py` turns one into triangles, binds it to the KayKit skeleton with its proportions changed to suit, makes the hanging parts swing, and has `paint.py` paint its texture from the sculpture (light from above, dark creases, worn edges, rust, weed).
+
+```sh
+pip install bpy==5.2.5 numpy scipy scikit-image xatlas pillow          # Python 3.13
+python tools/art/sculpt/build.py ~/fourfold-art/kits /tmp/figures hask corrow   # about a minute each; TEX=512 for a quicker look
+xvfb-run -a godot --path game --rendering-driver opengl3 --resolution 1600x1000 -s tests/tools/figure_sheet.gd -- /tmp/figures/hask.glb /tmp/hask.png
+cp /tmp/figures/hask.glb game/assets/characters/ && godot --headless --path game --import
+```
+
+`tests/tools/figure_sheet.gd` draws one sheet of a figure from its file, near and at the game's angle, in each clip. `tests/tools/fight.gd` puts the party in front of one of Tollhaven's packs, to see figures in a real fight.
 
 For the sounds, download and unzip each pack named under Credits into a folder of its own in `~/fourfold-art/kits/audio/` (`artisticdude-rpg`, `oga-80-rpg-sfx`, `oga-100-sfx`, `kenney-rpg`, `kenney-ui`), then:
 

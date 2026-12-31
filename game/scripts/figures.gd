@@ -28,16 +28,15 @@ const FILES := {
 	"krogg": "krogg",
 	"velisse": "velisse",
 	"sulmar": "sulmar",
-	# Tollhaven's cast wear the Abbey's figures until they have their own, washed with a colour
-	# of their own (EnemyDef.tint) so that they can be told apart
-	"deckhand": "penitent",
-	"crier": "cantor",
-	"mate": "porter",
-	"dredger": "net_brother",
-	"hask": "velisse",
-	"corrow": "krogg",
-	"garrow": "krogg",
-	"keeper": "sulmar",
+	"deckhand": "deckhand",
+	"crier": "crier",
+	"mate": "mate",
+	"dredger": "dredger",
+	"hask": "hask",
+	"net": "net",
+	"corrow": "corrow",
+	"garrow": "garrow",
+	"keeper": "keeper",
 }
 
 ## The clips a figure may carry. A figure that shares another's clips has them as "shared/run".
@@ -60,6 +59,14 @@ static func scene_for(def_id: String) -> PackedScene:
 static func make(def_id: String) -> Node3D:
 	var scene := scene_for(def_id)
 	return scene.instantiate() as Node3D if scene else null
+
+
+## How high a figure reaches, in metres, hat and all.
+static func top_of(figure: Node3D) -> float:
+	var top := 0.0
+	for node in figure.find_children("*", "MeshInstance3D", true, false):
+		top = maxf(top, (node as MeshInstance3D).get_aabb().end.y)
+	return top
 
 
 ## Gives a figure copies of its materials that are its alone, so a hit can flash it without

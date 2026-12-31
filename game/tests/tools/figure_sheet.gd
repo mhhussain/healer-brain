@@ -3,6 +3,7 @@ extends SceneTree
 # A developer tool, not a test: one sheet of one figure, straight from its .glb (no import needed),
 # under the game's light and camera angle. Near views on top, then its clips. From the repo root:
 #   xvfb-run -a godot --path game --rendering-driver opengl3 --resolution 1600x1000 -s tests/tools/figure_sheet.gd -- /tmp/shapes/hask.glb /tmp/hask.png
+# A last word names one clip, to see it at ten moments instead.
 
 const CELLS := [
 	# clip, how far through it, turn from the camera, tilt towards it (0 is the game's own view)
@@ -23,7 +24,8 @@ func _stand() -> void:
 		if not (child is WorldEnvironment or child is DirectionalLight3D):
 			child.free()
 	root.add_child(stage)
-	var tall := float(args[2]) if args.size() > 2 else 0.0
+	var one: String = args[2] if args.size() > 2 else ""
+	var tall := 0.0
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.rotation_degrees = Vector3(-45, -45, 0)
@@ -37,7 +39,7 @@ func _stand() -> void:
 		if tall == 0.0:
 			for m in figure.find_children("*", "MeshInstance3D", true, false):
 				tall = maxf(tall, (m as MeshInstance3D).get_aabb().end.y)
-		var cell: Array = CELLS[i]
+		var cell: Array = CELLS[i] if one == "" else [one, i / 10.0, 30.0, 0.0]
 		figure.position = cam.basis.x * ((i % 5) - 2) * tall * 1.08 + cam.basis.y * (0.12 if i < 5 else -0.82) * tall
 		figure.transform.basis = Basis(cam.basis.x, -deg_to_rad(cell[3])) * Basis(Vector3.UP, deg_to_rad(-45 + cell[2])) * figure.transform.basis
 		var player := figure.find_child("AnimationPlayer") as AnimationPlayer

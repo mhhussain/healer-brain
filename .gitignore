@@ -7,3 +7,4 @@ threads.env
 !*.env.example
 steel-proxy/steel-proxy.env
 game/.godot/
+__pycache__/

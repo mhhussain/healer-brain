@@ -36,6 +36,8 @@ extends CharacterBody3D
 @export var run_clip_speed := 5.5
 ## How much faster than recorded an attack is played, so it fits between two attacks.
 @export var attack_rate := 1.5
+## How far through the attack clip a blow that ends a cast starts: it was drawn back already.
+@export_range(0, 1) var release_from := 0.33
 ## How far off the edge of the screen, in pixels, a figure still plays its clips.
 @export var view_margin := 240.0
 ## The least time between two flinches, in seconds, so a tank is not forever flinching.
@@ -74,6 +76,8 @@ var _clip := ""
 var _busy := 0.0
 var _seen := true
 var _flinch_wait := 0.0
+# the cast it was in the middle of
+var _casting: Cast
 
 @onready var visual: Node3D = $Visual
 @onready var shadow: Node3D = $Shadow
@@ -182,10 +186,13 @@ func swing() -> void:
 	var found := _clip_named("attack")
 	if found == "":
 		return
+	var from := release_from if _clip == "cast" and c and c.team == "enemy" else 0.0
 	_clip = "attack"
 	_anim.stop()
 	_anim.play(found, blend * 0.5, attack_rate)
-	_busy = _anim.get_animation(found).length / attack_rate * 0.8
+	var length := _anim.get_animation(found).length
+	_anim.seek(length * from)
+	_busy = length * (1.0 - from) / attack_rate * 0.8
 
 
 func _moving() -> bool:
@@ -213,6 +220,11 @@ func _animate(delta: float) -> void:
 			_anim.advance(10.0)
 	_busy = maxf(_busy - delta, 0.0)
 	_flinch_wait = maxf(_flinch_wait - delta, 0.0)
+	if c and c.cast != _casting:
+		# an enemy lets go what it has cast; one that was silenced only drops its arms
+		if _casting and c.cast == null and c.team == "enemy" and _casting.t >= _casting.total:
+			swing()
+		_casting = c.cast
 	if not is_alive():
 		_busy = 0.0
 		_show("fall")

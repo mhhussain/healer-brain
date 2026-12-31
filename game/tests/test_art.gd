@@ -112,6 +112,24 @@ func test_it_holds_the_cast_clip_while_casting():
 	assert_eq(wren._clip, "cast")
 
 
+func test_an_enemy_lets_go_what_it_has_cast_but_not_when_silenced():
+	enemy.c.cast = Cast.new()
+	enemy.c.cast.total = 9.0
+	await wait_physics_frames(3)
+	assert_eq(enemy._clip, "cast")
+	enemy.c.cast = null
+	await wait_physics_frames(2)
+	assert_ne(enemy._clip, "attack", "silenced: nothing to let go")
+	var done := Cast.new()
+	done.total = 9.0
+	enemy.c.cast = done
+	await wait_physics_frames(3)
+	done.t = 9.0
+	enemy.c.cast = null
+	await wait_physics_frames(2)
+	assert_eq(enemy._clip, "attack")
+
+
 func test_the_dead_fall_by_their_clip_and_do_not_tip_over():
 	main.combat.damage(hero.c, enemy.c, 999999.0)
 	await wait_physics_frames(30)

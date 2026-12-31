@@ -87,6 +87,7 @@ def hask(rig):
         "tooth": Mat("#e4dcc0"),
     }
     s.lean = {"spine": (9, 0, 0), "chest": (10, 0, 0), "head": (-14, 0, 0)}
+    s.lean_in = {"run": {"spine": (-12, 0, 0), "chest": (-8, 0, 0), "head": (0, 0, 0)}}  # the clip stoops far enough by itself
     s.clips = {"idle": "Idle_B", "run": "Walking_D_Skeletons", "attack": "2H_Melee_Attack_Slice", "cast": "Spellcast_Raise", "fall": "Death_B"}
 
     # the body: a great bell of a skirt, a laced bodice, heavy shoulders

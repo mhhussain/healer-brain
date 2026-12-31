@@ -1,0 +1,10 @@
+{
+ "character": "{subject}. One character, full body from head to boots, front view facing the camera, A-pose with arms angled down about 45 degrees and a clear gap between arms and body, open relaxed empty hands, eyes open, slightly larger clearly defined eyes. Chunky toy-like game proportions: a very large head one third of the body height, short legs, oversized mitten-like hands and oversized boots, one strong silhouette readable small from above. Stylised 3D game character render, soft even lighting, plain light grey background.",
+ "prop": "{subject}. A single object on its own, the whole object visible and centred, straight view at eye level. Chunky stylised 3D game prop render, soft even lighting, plain light grey background.",
+ "items": {
+  "deckhand": {
+   "kind": "character",
+   "subject": "A skinny drowned adult sailor from an old harbour town, gaunt hollow cheeks, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light like little lamps without pupils, a faded striped jersey of navy and off-white stripes with long sleeves pushed up, one bright rust-red knotted neckerchief, ragged rolled trousers of tarred brown canvas with a rope belt, a little seaweed and a few barnacles on the shoulders, thick short dark hair in smooth solid locks with a clear forehead, heavy old sea boots"
+  }
+ }
+}

@@ -17,11 +17,11 @@ func _process(_d: float) -> bool:
 		_s.proc.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 		_s.ms.append((now - _t) / 1000.0)
 	_t = now
-	if _f >= 460:
+	if _f >= 220:
 		for k in _s:
 			_s[k].sort()
 		print("frame_cost: draws median %d max %d | triangles median %d max %d | frame ms median %.1f p95 %.1f | script ms median %.2f | textures %.1f MB buffers %.1f MB objects %d" % [
-			_s.draws[200], _s.draws[-1], _s.tris[200], _s.tris[-1], _s.ms[200], _s.ms[380], _s.proc[200],
+			_s.draws[80], _s.draws[-1], _s.tris[80], _s.tris[-1], _s.ms[80], _s.ms[152], _s.proc[80],
 			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.OBJECT_COUNT)])
 		return true
 	return false

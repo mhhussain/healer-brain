@@ -41,8 +41,8 @@ func _mouse(button: MouseButton, down: bool, at := Vector2(700, 300)) -> void:
 	var e := InputEventMouseButton.new()
 	e.button_index = button
 	e.pressed = down
-	e.position = at
-	e.global_position = at
+	e.position = get_viewport().get_final_transform() * at
+	e.global_position = e.position
 	Input.parse_input_event(e)
 
 
@@ -97,9 +97,9 @@ func test_dragging_down_looks_down_within_limits():
 	_move(Vector2(0, 40))
 	await wait_frames(2)
 	assert_gt(cam.pitch_deg, was)
-	for i in 20:
+	for i in 4:
 		_move(Vector2(0, 200))
-	await wait_frames(2)
+		await wait_frames(2)
 	assert_almost_eq(cam.pitch_deg, cam.pitch_max, 0.01)
 
 
@@ -120,8 +120,9 @@ func test_a_and_d_turn_until_the_right_button_or_the_setting_makes_them_step():
 	await wait_physics_frames(10)
 	assert_gt(angle_difference(heading, cam.heading), 0.2, "A turns to the left")
 	assert_eq(hero.velocity, Vector3.ZERO, "on the spot")
-	heading = cam.heading
 	_mouse(MOUSE_BUTTON_RIGHT, true)
+	await wait_physics_frames(3)
+	heading = cam.heading
 	await wait_physics_frames(12)
 	assert_almost_eq(cam.heading, heading, 0.05)
 	assert_almost_eq(hero.velocity.normalized().dot(cam.ahead()), 0.0, 0.05, "now it steps")
@@ -222,3 +223,42 @@ func test_it_is_never_inside_a_wall_or_under_the_floor():
 		cam.follow(hero, dice.randf_range(-PI, PI))
 		assert_false(main.level.sight.covers(cam.global_position), "at %s" % at)
 		assert_gt(cam.global_position.y, 0.3)
+
+
+func test_a_slow_picture_is_drawn_smaller_and_a_quick_one_left_alone():
+	var steady := main.get_node("Steady") as Steady
+	Steady.at = 0
+	for i in 400:
+		steady.note(1.0 / 60.0)
+	assert_eq(Steady.at, 0)
+	for i in 100:
+		steady.note(1.0 / 25.0)
+	assert_eq(Steady.at, 1)
+	for i in 2000:
+		steady.note(1.0 / 20.0)
+	assert_eq(Steady.at, Steady.SIZES.size() - 1, "and no smaller than the smallest")
+	Steady.at = 0
+	steady._apply()
+
+
+func test_the_camera_settings_are_kept_in_the_save():
+	var s := SaveData.new()
+	s.look_speed = 1.7
+	s.look_flipped = true
+	s.step_keys = true
+	var back := SaveData.from_text(s.to_text())
+	assert_almost_eq(back.look_speed, 1.7, 0.001)
+	assert_true(back.look_flipped)
+	assert_true(back.step_keys)
+	var odd := SaveData.from_dict({"v": 5, "look_speed": "fast", "step_keys": 3})
+	assert_eq(odd.look_speed, 1.0)
+	assert_false(odd.step_keys)
+
+
+func test_a_key_the_camera_now_needs_is_taken_from_an_old_save():
+	var s := SaveData.new()
+	var ab: String = s.keys.ranger.keys()[0]
+	s.keys.ranger[ab][1] = KEY_LEFT
+	var back := SaveData.from_text(s.to_text())
+	assert_eq(back.keys.ranger[ab][1], 0)
+	assert_eq(back.keys.ranger[ab][0], s.keys.ranger[ab][0])

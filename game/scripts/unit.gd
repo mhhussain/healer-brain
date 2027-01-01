@@ -360,11 +360,11 @@ func _physics_process(delta: float) -> void:
 	var tips := figure == null or _clip_named("fall") == ""
 	visual.rotation = Vector3(0, facing, _fall * PI / 2 if tips else 0.0)
 	visual.position.y = lift + (_fall * radius if tips else 0.0)
-	visual.scale = Vector3.ONE * (1.0 + 0.1 * _flash)
+	visual.scale = Vector3.ONE * (1.0 + 0.04 * _flash)
 	shadow.scale = Vector3.ONE * (1.0 - 0.4 * minf(lift, 1.0))
 	_body_mat.albedo_color = _body_color.lerp(Color.WHITE, 0.6 * _flash).darkened(0.45 * _fall)
 	for mat in _figure_mats:
-		mat.emission = Color.WHITE * (0.55 * _flash)
+		mat.emission = Color.WHITE * (0.2 * _flash)
 		mat.albedo_color = _tint.darkened(0.45 * _fall)
 	if _anim:
 		_animate(delta)

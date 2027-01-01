@@ -11,6 +11,8 @@
 
 [ext_resource type="Script" path="res://scripts/night_sky.gd" id="11"]
 
+[ext_resource type="Script" path="res://scripts/steady.gd" id="12"]
+
 [sub_resource type="Environment" id="env"]
 background_mode = 1
 background_color = Color(0.027, 0.094, 0.129, 1)
@@ -19,7 +21,7 @@ ambient_light_color = Color(0.271, 0.827, 0.761, 1)
 ambient_light_energy = 0.35
 
 [sub_resource type="TorusMesh" id="ring_mesh"]
-inner_radius = 0.78
+inner_radius = 0.84
 outer_radius = 0.92
 rings = 48
 ring_segments = 6
@@ -107,3 +109,6 @@ camera = NodePath("../../Camera")
 script = ExtResource("5")
 run = NodePath("..")
 camera = NodePath("../Camera")
+
+[node name="Steady" type="Node" parent="."]
+script = ExtResource("12")

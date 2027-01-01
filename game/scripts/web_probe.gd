@@ -21,7 +21,7 @@ func _process(_delta: float) -> void:
 		"speed": unit.velocity.length(),
 		"facing": unit.facing,
 		"zoom": camera.distance, "heading": camera.heading, "swing": camera.swing, "pitch": camera.pitch_deg, "captured": Input.mouse_mode == Input.MOUSE_MODE_CAPTURED,
-		"fps": Engine.get_frames_per_second(),
+		"scale": Steady.SIZES[Steady.at], "fps": Engine.get_frames_per_second(),
 		"ticks": Engine.get_physics_frames(),
 	}
 	if unit.c:

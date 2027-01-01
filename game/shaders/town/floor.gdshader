@@ -15,6 +15,7 @@ uniform vec3 tint_b : source_color;
 uniform float size_a = 3.2; // metres a tile covers
 uniform float size_b = 4.0;
 uniform float turn_a = 0.0; // 1 lays its boards north and south
+uniform float slide_a = 0.0; // how far each row of tiles is slid past the last, for what is laid in courses
 uniform float patches = 0.4; // how much of the second shows
 uniform float wet = 0.5; // how much of it is puddle
 uniform float gloss = 0.35; // how wet the rest looks
@@ -41,7 +42,9 @@ void fragment() {
 	vec4 big = texture(noise, p * 0.021);
 	vec4 fine = texture(noise, p * 0.11);
 	vec2 ua = turn_a > 0.5 ? p.yx : p;
-	vec3 a = texture(surfaces, vec3(ua / size_a, float(layer_a))).rgb;
+	ua /= size_a;
+	// no two rows of tiles line up, so the eye finds no pattern
+	vec3 a = textureGrad(surfaces, vec3(ua.x + floor(ua.y) * slide_a, ua.y, float(layer_a)), dFdx(ua), dFdy(ua)).rgb;
 	vec3 b = texture(surfaces, vec3(p / size_b, float(layer_b))).rgb;
 	float low = 1.0 - smoothstep(0.10, 0.30, a.g); // the gaps between stones fill first
 	float k = smoothstep(0.60, 0.40, big.r + (fine.g - 0.5) * 0.35 + 0.5 - patches - low * 0.12);

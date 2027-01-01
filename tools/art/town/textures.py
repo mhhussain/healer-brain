@@ -561,7 +561,12 @@ def main():
     os.makedirs(out, exist_ok=True)
     sheet = Image.new("RGB", (OUT * 4, OUT * 4))
     for i, name in enumerate(LAYERS):
-        a = np.clip(globals()[name](), 0, 1)
+        # a tile from painted/ (see studio.py) goes in place of the one worked out here
+        ready = os.path.join(os.path.dirname(os.path.abspath(__file__)), "painted", name + ".png")
+        if os.path.exists(ready):
+            a = np.asarray(Image.open(ready).convert("RGB")) / 255.0
+        else:
+            a = np.clip(globals()[name](), 0, 1)
         # every tile averages the same, so that a colour means the same on each
         a = np.clip(a * (0.46 / a.mean()), 0, 1)
         t = Image.fromarray((a * 255).astype(np.uint8)).resize((OUT, OUT), Image.LANCZOS)

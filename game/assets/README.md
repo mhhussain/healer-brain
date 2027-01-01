@@ -7,7 +7,7 @@ Everything here is a starter set: stand-ins from free packs and from a synthesis
 - Figures (`characters/`): KayKit Adventurers and KayKit Skeletons character packs by Kay Lousberg, [kaylousberg.com](https://www.kaylousberg.com). Licence CC0.
 - Fourfold's own sculpted figures: every file in the table under Figures marked **sculpted** is made from scratch for the game by the scripts in `tools/art/sculpt/`, on the KayKit skeleton and with KayKit's CC0 clips (some of them adjusted). No other third-party art is in them.
 - `props/lamp.glb` is made from scratch for the game by `tools/art/shapes/lamp.py`.
-- Tollhaven's harbour town (`town/`): Fourfold's own, models and painted surfaces both, made from scratch by the scripts in `tools/art/town/`. No third-party art is in it.
+- Tollhaven's harbour town (`town/`): Fourfold's own, models and painted surfaces both, made from scratch by the scripts in `tools/art/town/`. Eight of the sixteen surfaces (cobble, flags, cut stone, deck, floorboards, planks, plaster and shingle) began as pictures made for the game with FLUX.2 klein. No other third-party art is in it.
 - Room pieces (`kit/`): KayKit Dungeon Remastered by Kay Lousberg. Licence CC0.
 
 - Sound effects (`sound/`), all CC0, from OpenGameArt:
@@ -91,6 +91,8 @@ The harbour town has its own look, laid by `scripts/town/`. `Town` dresses the l
 | `noise.png` | soft noise for puddles, mist, waves and wear |
 
 The light is worked out in the shaders (`shaders/town/light.gdshaderinc`) rather than by the engine's lights. `TownGround` paints one picture of the town from above, with lamplight, moon shade and nearness to land in it, and every surface reads that, so a hundred lamps cost what one does. `TownWeather` blends each quarter's colours into the next as the party walks, turns the lighthouse's beam (and lays it where the rules say the Keeper's Beam is), and puts the lights out when the Keeper does. `TownMotes` has the embers, smoke, drips, dust and gulls.
+
+Surfaces are kept a middle grey, because the game gives each its colour, and a floor's dark parts are taken for its gaps. `tools/art/town/studio.py` brings a seamless picture to that from any colours and puts it in `tools/art/town/painted/`; `textures.py` uses what is there and works out the rest itself. Floors laid in rows (`slide_a` in `town_layout.gd`) slide each row of tiles past the last, so that no pattern shows across a room.
 
 To change a model, edit its function in `tools/art/town/` (one file a quarter) and build its set again, then look at it:
 

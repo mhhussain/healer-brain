@@ -7,18 +7,18 @@ extends RefCounted
 ## Two painted surfaces, their colours and how wet it is, for each kind of floor.
 const FLOORS := {
 	"cobble": {"a": "cobble", "b": "silt", "tint_a": Color("74807a"), "tint_b": Color("5f6353"), "size_a": 4.2, "size_b": 4.6, "patches": 0.20, "wet": 0.62, "gloss": 0.6},
-	"strand": {"a": "deck", "b": "silt", "tint_a": Color("7c7258"), "tint_b": Color("6d6a4e"), "size_a": 3.4, "size_b": 4.6, "patches": 0.42, "wet": 0.55, "gloss": 0.45},
+	"strand": {"a": "deck", "b": "silt", "tint_a": Color("7c7258"), "tint_b": Color("6d6a4e"), "size_a": 3.4, "size_b": 4.6, "slide_a": 0.37, "patches": 0.42, "wet": 0.55, "gloss": 0.45},
 	"salt": {"a": "silt", "b": "cobble", "tint_a": Color("8d8b74"), "tint_b": Color("6f7565"), "size_a": 5.2, "size_b": 4.2, "patches": 0.34, "wet": 0.50, "gloss": 0.5},
-	"soot": {"a": "boards", "b": "brick", "tint_a": Color("6a5140"), "tint_b": Color("6e4c40"), "size_a": 3.2, "size_b": 3.4, "patches": 0.30, "wet": 0.25, "gloss": 0.35},
-	"boards": {"a": "boards", "b": "silt", "tint_a": Color("7f6d50"), "tint_b": Color("5b5a4a"), "size_a": 3.4, "size_b": 4.6, "patches": 0.10, "wet": 0.40, "gloss": 0.5},
-	"flags": {"a": "flags", "b": "cobble", "tint_a": Color("6c747a"), "tint_b": Color("596064"), "size_a": 5.0, "size_b": 4.0, "patches": 0.18, "wet": 0.48, "gloss": 0.6},
-	"hall": {"a": "flags", "b": "flags", "tint_a": Color("646b76"), "tint_b": Color("525a68"), "size_a": 4.0, "size_b": 7.6, "patches": 0.35, "wet": 0.34, "gloss": 0.8},
-	"store": {"a": "brick", "b": "silt", "tint_a": Color("7e6660"), "tint_b": Color("66655f"), "size_a": 3.4, "size_b": 4.6, "patches": 0.18, "wet": 0.42, "gloss": 0.4},
+	"soot": {"a": "boards", "b": "brick", "tint_a": Color("6a5140"), "tint_b": Color("6e4c40"), "size_a": 3.2, "size_b": 3.4, "slide_a": 0.37, "patches": 0.30, "wet": 0.25, "gloss": 0.35},
+	"boards": {"a": "boards", "b": "silt", "tint_a": Color("7f6d50"), "tint_b": Color("5b5a4a"), "size_a": 3.4, "size_b": 4.6, "slide_a": 0.37, "patches": 0.10, "wet": 0.40, "gloss": 0.5},
+	"flags": {"a": "flags", "b": "cobble", "tint_a": Color("6c747a"), "tint_b": Color("596064"), "size_a": 5.0, "size_b": 4.0, "slide_a": 0.37, "patches": 0.18, "wet": 0.48, "gloss": 0.6},
+	"hall": {"a": "flags", "b": "flags", "tint_a": Color("646b76"), "tint_b": Color("525a68"), "size_a": 4.0, "size_b": 7.6, "slide_a": 0.37, "patches": 0.35, "wet": 0.34, "gloss": 0.8},
+	"store": {"a": "brick", "b": "silt", "tint_a": Color("7e6660"), "tint_b": Color("66655f"), "size_a": 3.4, "size_b": 4.6, "slide_a": 0.37, "patches": 0.18, "wet": 0.42, "gloss": 0.4},
 	"yard": {"a": "silt", "b": "deck", "tint_a": Color("8a7450"), "tint_b": Color("745c40"), "size_a": 5.0, "size_b": 3.4, "patches": 0.36, "wet": 0.34, "gloss": 0.3},
-	"sawdust": {"a": "boards", "b": "silt", "tint_a": Color("84683f"), "tint_b": Color("9a7c4a"), "size_a": 3.4, "size_b": 4.2, "patches": 0.45, "wet": 0.10, "gloss": 0.2},
-	"dock": {"a": "ashlar", "b": "silt", "tint_a": Color("7c7563"), "tint_b": Color("6b624a"), "size_a": 5.0, "size_b": 4.6, "patches": 0.34, "wet": 0.58, "gloss": 0.5},
-	"pier": {"a": "deck", "b": "deck", "tint_a": Color("73787a"), "tint_b": Color("5c6466"), "size_a": 3.6, "size_b": 3.6, "turn_a": 1.0, "patches": 0.0, "wet": 0.46, "gloss": 0.7},
-	"reef": {"a": "flags", "b": "crust", "tint_a": Color("6c7a82"), "tint_b": Color("56665f"), "size_a": 5.4, "size_b": 2.6, "patches": 0.24, "wet": 0.60, "gloss": 0.8},
+	"sawdust": {"a": "boards", "b": "silt", "tint_a": Color("84683f"), "tint_b": Color("9a7c4a"), "size_a": 3.4, "size_b": 4.2, "slide_a": 0.37, "patches": 0.45, "wet": 0.10, "gloss": 0.2},
+	"dock": {"a": "ashlar", "b": "silt", "tint_a": Color("7c7563"), "tint_b": Color("6b624a"), "size_a": 5.0, "size_b": 4.6, "slide_a": 0.37, "patches": 0.34, "wet": 0.58, "gloss": 0.5},
+	"pier": {"a": "deck", "b": "deck", "tint_a": Color("73787a"), "tint_b": Color("5c6466"), "size_a": 3.6, "size_b": 3.6, "turn_a": 1.0, "slide_a": 0.37, "patches": 0.0, "wet": 0.46, "gloss": 0.7},
+	"reef": {"a": "flags", "b": "crust", "tint_a": Color("6c7a82"), "tint_b": Color("56665f"), "size_a": 5.4, "size_b": 2.6, "slide_a": 0.37, "patches": 0.24, "wet": 0.60, "gloss": 0.8},
 }
 
 const STYLES := {

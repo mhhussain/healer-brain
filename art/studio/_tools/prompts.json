@@ -180,46 +180,127 @@
   },
   "portrait_gatewarden": {
    "kind": "portrait",
-   "subject": "the Gatewarden, a sturdy broad harbour guard, a middle-aged man with a short brown beard, a rounded steel helmet with a narrow brim, a steel-blue padded coat with steel shoulder plates, a brass badge, leather belt, big gauntleted hands and heavy brown boots, warm healthy skin, friendly determined face"
+   "subject": "a sturdy middle-aged harbour guard, a man with a short brown beard, warm skin, a rounded steel helmet with a narrow brim, steel-blue padded coat collar and steel shoulder plates"
   },
   "portrait_lamplighter": {
    "kind": "portrait",
-   "subject": "the Lamplighter, a young woman who tends the harbour lamps, a bone-white deep hood pushed back off the face, a bone-white and teal-blue travelling habit with a short cape, a small warm amber lamp charm on the belt, leather satchel, brown boots, short neat dark hair, warm healthy skin, friendly determined face"
+   "subject": "a young woman who tends the harbour lamps, warm skin, short neat dark hair, a bone-white hood, a teal-blue short cape, a small button nose, her face and chin fully visible with nothing in front of them, warm amber glow on her cheeks"
   },
   "portrait_kelpwife": {
    "kind": "portrait",
-   "subject": "the Kelpwife, a short plump old woman herbalist of the shore, a crown woven of broad green kelp fronds, grey hair in two thick braids behind the shoulders, a layered kelp-green shawl and dress, shell necklace, woven basket pouches on the belt, sturdy clogs, warm healthy skin, friendly determined face"
+   "subject": "a plump old woman herbalist of the shore, rosy cheeks, a crown of broad green kelp fronds, two thick grey braids, a kelp-green shawl, a shell necklace"
   },
   "portrait_wrecker": {
    "kind": "portrait",
-   "subject": "the Wrecker, a wiry cocky shipwreck salvager, a man with dark stubble and a grin, a plum-purple bandana tied on the head, a plum-purple open waistcoat over an off-white shirt with rolled sleeves, a wide leather belt with brass buckle and rope, patched dark trousers, tall folded boots, warm healthy skin, friendly determined face"
+   "subject": "a wiry cocky shipwreck salvager, a man with dark stubble and a crooked grin, a plum-purple bandana, a plum-purple waistcoat over an off-white open collar"
   },
   "portrait_harpooner": {
    "kind": "portrait",
-   "subject": "the Harpooner, a strong tall woman whaler, an oilskin-yellow fisherman's rain hat with a soft round crown and a very wide floppy brim that is long and droops down behind the neck, tipped back off the face, an oilskin-yellow long waxed coat with big collar, a thick dark knitted jumper, a red braid over the back, leather harness with a rope coil, big sea boots, warm healthy skin, friendly determined face"
+   "subject": "a strong young woman whaler, warm skin, confident look, an oilskin-yellow rain hat with a soft round crown and a floppy downturned brim tipped back off the face, a red braid, a yellow waxed coat collar over a dark knitted roll neck"
   },
   "portrait_chandler": {
    "kind": "portrait",
-   "subject": "the Chandler, a round cheerful candle maker, a man with rosy cheeks and a curly moustache, a burnt-umber wide brimmed hat with three lit stubby candles standing on the brim, a burnt-umber coat, a cream apron with wax drips, bundles of candles on the belt, round boots, warm healthy skin, friendly determined face"
+   "subject": "a round cheerful candle maker, a man with rosy cheeks and a curly black moustache, a burnt-umber wide brimmed hat with three lit candles standing on the brim, a brown coat collar"
   },
   "portrait_hask": {
    "kind": "portrait",
-   "subject": "mother Hask the Netwife, a huge wide old woman, towering and heavy, round wrinkled face, grey hair in a big tight bun, draped in thick layers of brown fishing nets like a shawl and skirt, strung with round cork floats and green glass floats, a faded plum-red headscarf knot, long patched dress, big bare hands, heavy clogs, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
+   "subject": "Mother Hask, a huge round-faced old drowned woman with a sly smile, pale grey-green drowned skin, glowing sea-teal eyes without pupils, grey hair in a tight bun, a plum-red headscarf, brown fishing nets with cork and green glass floats over her shoulders"
   },
   "portrait_corrow": {
    "kind": "portrait",
-   "subject": "exciseman Corrow, a very tall thin severe customs officer, long narrow face with a sharp nose, a black tricorn hat, a long dark navy officer's coat down to the ankles with rows of brass buttons, dark red wax seals on ribbons hanging from the chest, white neck cloth, a belt with a ring of keys, buckled boots, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
+   "subject": "a severe thin drowned customs officer with a long narrow face and sharp nose, pale grey-green drowned skin, glowing sea-teal eyes without pupils, an eighteenth century black tricorn hat, its brim folded up steeply on three sides into a triangle with one point over the forehead, a high dark navy collar, a white neck cloth, red wax seals"
   },
   "portrait_garrow": {
    "kind": "portrait",
-   "subject": "old Garrow the Shipwright, a massive old man with enormous shoulders and a huge bushy grey beard down to the belly, bald head, a scorched and burnt thick leather apron with glowing-orange singed edges, rolled sleeves, huge tar-blackened forearms and hands, a wide belt with wooden pegs, giant boots, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
+   "subject": "a massive old drowned shipwright with a bald head, heavy brows and a huge bushy grey beard, pale grey-green drowned skin, glowing sea-teal eyes without pupils, enormous shoulders, a scorched leather apron strap, ember light from below"
   },
   "portrait_keeper": {
    "kind": "portrait",
-   "subject": "the Keeper of the Light, a very tall gaunt lighthouse keeper in a long flared robe shaped like a lighthouse tower with broad horizontal bands of off-white and dark red, a collar like an iron gallery railing, a small black domed cap like a lantern roof, hollow cheeks, long white beard, long thin arms, pale grey-green waterlogged skin, eyes that are solid glowing sea-teal light without pupils"
+   "subject": "a gaunt drowned lighthouse keeper with hollow cheeks and a long white beard, pale grey-green drowned skin, glowing sea-teal eyes without pupils, on his head a tiny lighthouse lantern room for a hat: a short black iron drum with glowing teal square glass windows all round, topped by a black dome with a ball knob, no peak or visor, a tall collar like an iron gallery railing"
+  },
+  "surface_cobble": {
+   "kind": "surface",
+   "subject": "Wet rounded cobblestones packed closely, with sand and small clumps of green moss in the gaps",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_flags": {
+   "kind": "surface",
+   "subject": "Worn limestone flagstones of mixed rectangular sizes with chipped edges and fine cracks",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_deck": {
+   "kind": "surface",
+   "subject": "Tarred dark wooden pier planks laid horizontally, running left to right across the whole frame, with narrow gaps, iron nail heads and worn grain",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_boards": {
+   "kind": "surface",
+   "subject": "Scuffed wooden floorboards laid horizontally, running left to right across the whole frame, with staggered board ends, nail heads and scratches",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_silt": {
+   "kind": "surface",
+   "subject": "Wet grey-brown harbour silt with gentle wavy ripples and tiny scattered sea shells",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_ashlar": {
+   "kind": "surface",
+   "subject": "A wall of large cut stone blocks in even courses with thin mortar lines and dark damp stains",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_brick": {
+   "kind": "surface",
+   "subject": "A wall of old handmade bricks in running bond, uneven and chipped, with crumbly lime mortar",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_shingle": {
+   "kind": "surface",
+   "subject": "Overlapping rows of grey-blue slate roof shingles with chipped lower edges",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_plaster": {
+   "kind": "surface",
+   "subject": "Old limewashed plaster wall, pale with fine branching cracks and a few small flaked patches",
+   "size": [
+    1280,
+    1280
+   ]
+  },
+  "surface_planks": {
+   "kind": "surface",
+   "subject": "Upright boat timber planks running vertically from top to bottom across the whole frame, weathered and tarred, with wooden pegs and caulked seams",
+   "size": [
+    1280,
+    1280
+   ]
   }
  },
  "painting": "{subject}. Painterly stylised game concept art, rich brushwork, moody lamplight against cold teal, tarred wood, rope, verdigris and wet stone, no lettering.",
- "portrait": "Head and shoulders portrait of {subject}. Facing the viewer at a slight angle, painterly stylised game portrait, chunky storybook character design, rich brushwork, soft warm key light and cool rim light, plain dark teal painted background, no lettering, no frame.",
- "texture": "Flat top-down scan of a blank old sea chart paper, aged cream parchment with water stains, soft creases and fold lines, faint thin rhumb lines and a very faint small compass rose near one corner, large empty areas, even flat lighting, fills the whole frame edge to edge, no lettering, no objects."
+ "portrait": "Extreme close-up bust portrait painting of {subject}. The head fills most of the frame, cropped at the upper chest, three-quarter view. A chunky cartoon game character with exaggerated rounded features, a big nose, large expressive eyes and simple bold shapes, painterly brushwork, warm key light and cool teal rim light, plain dark teal painted background.",
+ "texture": "Flat top-down scan of a blank old sea chart paper, aged cream parchment with water stains, soft creases and fold lines, faint thin rhumb lines and a very faint small compass rose near one corner, large empty areas, even flat lighting, fills the whole frame edge to edge, no lettering, no objects.",
+ "surface": "{subject}. A repeating game ground or wall texture, seen perfectly flat on from straight ahead, filling the whole frame edge to edge with features of the same size everywhere, flat even diffuse light, no cast shadows, no perspective, no border. Hand-painted storybook game art, chunky shapes, thick visible brushwork, drowned teal shades with a few warm amber tints, no lettering, no objects."
 }

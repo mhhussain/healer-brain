@@ -13,12 +13,18 @@ extends Control
 const TEXT_LIFE := 1.0
 const CHIP := Vector2(26, 15)
 const BUBBLE_WIDTH := 250.0
+## How far off, in metres, a plate is still shown, and the word over a pull or a spot of the plan.
+const PLATE_RANGE := 48.0
+const PLAN_RANGE := 75.0
 
 var _texts: Array[Dictionary] = []
 var _bubbles: Array[Dictionary] = []
 # enemy id -> how far its plate is lifted, eased so that plates slide and do not jump
 var _lifts := {}
 var _was := {}
+# enemy id -> whether your hero has a clear view of it, looked at a few times a second
+var _in_sight := {}
+var _look := 0.0
 
 
 func _ready() -> void:
@@ -60,6 +66,14 @@ func _process(delta: float) -> void:
 	for b in _bubbles:
 		b.t += delta
 	_bubbles = _bubbles.filter(func(b: Dictionary) -> bool: return b.t < b.life and is_instance_valid(b.unit))
+	_look -= delta
+	if _look <= 0.0 and run and run.player:
+		_look = 0.15
+		for e in run.combat.enemies:
+			if e.alive and Combat.flat(e.pos, run.player.c.pos) < PLATE_RANGE:
+				_in_sight[e.id] = e.engaged or run.combat.sees(run.player.c, e)
+			else:
+				_in_sight.erase(e.id)
 	queue_redraw()
 
 
@@ -74,17 +88,25 @@ func _draw() -> void:
 		if not u.c.alive:
 			continue
 		var head := u.get_global_transform_interpolated().origin + Vector3(0, u.height + 0.45 + u.lift, 0)
+		if cam.is_position_behind(head):
+			continue
 		var s := cam.unproject_position(head)
 		if not screen.has_point(s):
 			continue
 		if u.c.team == "hero":
+			# yours is on your own frame, and would sit in the middle of the view
+			if u.is_player:
+				continue
 			var part := u.c.hp / u.c.max_hp
 			Kit.bar(self, Rect2(s.x - 30, s.y - 4, 60, 7), part, Kit.HP_HERO if part > 0.35 else Kit.RED)
 			continue
-		plates.append({"u": u, "at": s, "lift": 0.0})
+		# not through walls, except the one you have picked
+		if not _in_sight.get(u.c.id, false) and u.c.id != run.player.c.target_id:
+			continue
+		plates.append({"u": u, "at": s, "lift": 0.0, "far": cam.global_position.distance_to(head)})
 
 	# those nearest the viewer keep their place; the rest make way
-	plates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at.y > b.at.y)
+	plates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.far < b.far)
 	var taken: Array[Rect2] = []
 	var step := get_process_delta_time() * 9.0
 	for plate in plates:
@@ -111,8 +133,11 @@ func _draw() -> void:
 		_plate(e, plates[i].at - Vector2(0, _lifts[e.id]))
 
 	_plan(cam, screen)
+	_behind(cam)
 
 	for t in _texts:
+		if cam.is_position_behind(t.at):
+			continue
 		var k: float = t.t / TEXT_LIFE
 		var out := 1.0 - pow(1.0 - minf(k * 1.6, 1.0), 3.0)
 		var s := cam.unproject_position(t.at) + Vector2(t.x * out, t.y - 46.0 * out)
@@ -122,7 +147,44 @@ func _draw() -> void:
 	for b in _bubbles:
 		var speaker: Unit = b.unit
 		var head := speaker.get_global_transform_interpolated().origin + Vector3(0, speaker.height + 1.0 + speaker.lift, 0)
-		_bubble(cam.unproject_position(head), speaker, b.text, clampf((b.life - b.t) * 3.0, 0.0, 1.0) * clampf(b.t * 8.0, 0.0, 1.0))
+		_bubble(_held_in_front(cam, head), speaker, b.text, clampf((b.life - b.t) * 3.0, 0.0, 1.0) * clampf(b.t * 8.0, 0.0, 1.0))
+
+
+# Where a spot is on the screen; one behind the camera is put off the side it lies to.
+func _held_in_front(cam: Camera3D, at: Vector3) -> Vector2:
+	if not cam.is_position_behind(at):
+		return cam.unproject_position(at)
+	return Vector2(-900.0 if cam.to_local(at).x < 0.0 else size.x + 900.0, size.y * 0.45)
+
+
+# Arrowheads round the middle of the screen for what you cannot see: red for each enemy that is
+# after you, gold for your target.
+func _behind(cam: Camera3D) -> void:
+	var p := run.combat.player
+	if not p.alive:
+		return
+	var screen := Rect2(Vector2.ZERO, size).grow(-20)
+	for e in run.combat.enemies:
+		var mine := e.id == p.target_id
+		if not e.alive or not (mine or e.engaged and e.target_id == p.id):
+			continue
+		var u := run.unit_of(e.id)
+		var chest := u.global_position + Vector3(0, u.height * 0.6, 0)
+		if not cam.is_position_behind(chest) and screen.has_point(cam.unproject_position(chest)):
+			continue
+		var way := cam.global_basis.inverse() * (chest - run.player.global_position)
+		var dir := Vector2(way.x, way.z).normalized()
+		if dir == Vector2.ZERO:
+			continue
+		var at := Vector2(size.x * 0.5 + dir.x * size.x * 0.30, size.y * 0.42 + dir.y * size.y * 0.30)
+		var side := dir.orthogonal()
+		var beat := 1.0 + 0.10 * sin(Time.get_ticks_msec() * 0.009)
+		var color := Kit.GOLD if mine and e.target_id != p.id else Kit.RED.lightened(0.15)
+		for ring: Array in [[1.35, Color(0.02, 0.05, 0.06, 0.8)], [1.0, color]]:
+			var k: float = ring[0] * beat
+			draw_colored_polygon(PackedVector2Array([at + dir * 19.0 * k, at - dir * 9.0 * k + side * 15.0 * k, at - dir * 3.0 * k, at - dir * 9.0 * k - side * 15.0 * k]), ring[1])
+		if mine:
+			draw_arc(at, 26.0, 0, TAU, 28, Color(Kit.GOLD, 0.7), 2.0, true)
 
 
 func _named(e: Combatant) -> bool:
@@ -188,8 +250,9 @@ func _plan(cam: Camera3D, screen: Rect2) -> void:
 			var mid := Vector3.ZERO
 			for e: Combatant in standing:
 				mid += e.pos / standing.size()
-			var s := cam.unproject_position(mid + Vector3(0, 5.4, 0))
-			if screen.has_point(s):
+			var over := mid + Vector3(0, 4.6, 0)
+			var s := cam.unproject_position(over)
+			if screen.has_point(s) and not cam.is_position_behind(over) and cam.global_position.distance_to(over) < PLAN_RANGE:
 				var color := MapView.pull_color(pull.index)
 				draw_circle(s, 17.0, Color(0.02, 0.05, 0.06, 0.9))
 				draw_circle(s, 15.0, color)
@@ -198,7 +261,7 @@ func _plan(cam: Camera3D, screen: Rect2) -> void:
 	for pair: Array in [[run.tank_spot(), "Tank holds here", "tank"], [run.own_spot(), "Your spot", "flag"]]:
 		if pair[0] != null:
 			var s := cam.unproject_position(pair[0])
-			if screen.has_point(s):
+			if screen.has_point(s) and not cam.is_position_behind(pair[0]) and cam.global_position.distance_to(pair[0]) < PLATE_RANGE:
 				Kit.draw_glyph(self, pair[2], s, 22, Color(Kit.BONE, 0.9))
 				Kit.text(self, s + Vector2(0, 30), pair[1], 15, Kit.BONE)
 

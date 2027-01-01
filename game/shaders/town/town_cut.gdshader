@@ -40,13 +40,14 @@ void fragment() {
 		discard;
 	}
 	vec3 n = normalize(normal);
-	if (dot(n, TO_EYE) < 0.0) {
+	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - at);
+	if (dot(n, to_eye) < 0.0) {
 		n = -n;
 	}
 	vec4 g = ground_at(at.xz + n.xz * 0.6);
 	vec3 c = tex.rgb * COLOR.rgb * COLOR.rgb * 1.7;
 	float pool = g.r * mix(1.0, 0.25, smoothstep(2.4, 5.5, at.y));
-	vec3 lit = c * light_on(at, n, 0.0, pool);
+	vec3 lit = c * light_on(at, n, to_eye, 0.0, pool);
 	lit = mix(lit, tex.rgb * 1.5, glow);
 	lit = mix(lit, fog, clamp((1.0 - g.b) * 0.5 * power.w, 0.0, 0.9));
 	ALBEDO = in_the_dark(lit);

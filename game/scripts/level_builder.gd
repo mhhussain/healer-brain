@@ -9,6 +9,13 @@ extends Node3D
 # stretched a little so they fill it exactly. Without the pieces it is drawn as grey boxes.
 
 const GRID := preload("res://shaders/grid.gdshader")
+const PILLAR := preload("res://shaders/kit_pillar.gdshader")
+const SEA := preload("res://shaders/abbey_sea.gdshader")
+const GLOW := preload("res://shaders/glow.gdshader")
+const HALO := preload("res://shaders/town/halo.gdshader")
+const TORCHLIGHT := Color("ff9c3f")
+## What lies drowned off the Abbey's open side: borrowed from Tollhaven, and drawn as dark shapes.
+const WRECKAGE := "res://assets/town/common.glb"
 const KIT := "res://assets/kit/"
 # a unit's half-width, kept clear of walls by the navigation mesh
 const AGENT_RADIUS := 0.5
@@ -27,6 +34,9 @@ const PIECES := ["floor_tile_large", "wall", "barrier", "pillar", "box_large", "
 @export var piece_length := 2.4
 ## Walls lower than this are drawn as kerbs.
 @export var kerb_below := 1.5
+## Walls that are no kerb are drawn this tall, whatever the rules make of them: the camera stands
+## among them, and a real wall goes over your head.
+@export var wall_looks := 6.4
 ## Metres between the torches along a back wall.
 @export var torch_every := 7.0
 ## The floor is painted a little darker and cooler than the walls, so that figures, rings and
@@ -36,6 +46,8 @@ const PIECES := ["floor_tile_large", "wall", "barrier", "pillar", "box_large", "
 var def: LevelDef
 ## The harbour town's own dressing, for Tollhaven; null anywhere else.
 var town: Town
+## What the camera may not go through: the place as it looks, not as it plays.
+var sight := SightBlocks.new()
 
 var _region: NavigationRegion3D
 var _pillars: Array[StaticBody3D] = []
@@ -44,6 +56,10 @@ var _wall_mat: StandardMaterial3D
 var _pillar_mat: StandardMaterial3D
 var _kit_mat: StandardMaterial3D
 var _floor_mat: StandardMaterial3D
+var _open_mat: ShaderMaterial  # for pillars, which open where they are in the way
+var _torches: Array[Vector3] = []
+var _glow_mat: ShaderMaterial
+var _halo_mat: ShaderMaterial
 var _pieces := {}  # piece name -> {"mesh": Mesh, "size": Vector3, "low": Vector3}, or null
 
 
@@ -62,12 +78,18 @@ func build(level: LevelDef) -> void:
 		_kit_mat.roughness = 1.0
 		_floor_mat = _kit_mat.duplicate()
 		_floor_mat.albedo_color = floor_tint
+		_open_mat = ShaderMaterial.new()
+		_open_mat.shader = PILLAR
+		_open_mat.set_shader_parameter("paint", _kit_mat.albedo_texture)
 	# Tollhaven has a look of its own: here its walls and pillars are only made solid
 	if dressed and def.id == "tollhaven" and TownKit.at_hand():
 		town = Town.new()
 		town.name = "Town"
 		add_child(town)
+		town.sight = sight
 		town.build(def)
+	else:
+		_pour_sea()
 
 	for f in def.floors:
 		if town or _lay_floor(f, 0.0):
@@ -85,6 +107,8 @@ func build(level: LevelDef) -> void:
 		var box := BoxShape3D.new()
 		box.size = Vector3(r.size.x, w.height, r.size.y)
 		var block: BoxMesh = null
+		if not town and w.height >= kerb_below:
+			sight.add(AABB(Vector3(r.position.x, 0, r.position.y), Vector3(r.size.x, wall_looks if _kit_mat else w.height, r.size.y)))
 		if not town and not _raise_wall(r, w.height):
 			block = BoxMesh.new()
 			block.size = box.size
@@ -108,13 +132,13 @@ func build(level: LevelDef) -> void:
 			# square, and a little inside the round shape that blocks the way
 			var look := MeshInstance3D.new()
 			look.mesh = stone.mesh
-			look.material_override = _kit_mat
+			look.material_override = _open_mat
 			look.scale = Vector3(p.r * 1.85 / stone.size.x, p.height / stone.size.y, p.r * 1.85 / stone.size.z)
 			look.position.y = -p.height / 2.0
 			body.add_child(look)
 		if town:
 			var shape: Array = town.pillar_look(_pillars.size())
-			var look := town.single(shape[0])
+			var look := town.single(shape[0], true)
 			if look:
 				look.position.y = -p.height / 2.0
 				look.rotation.y = deg_to_rad(shape[1])
@@ -124,10 +148,40 @@ func build(level: LevelDef) -> void:
 
 	for i in def.gates.size():
 		_bar(i)
+	if not town:
+		_light_torches()
+		_drown()
 
 	_region = NavigationRegion3D.new()
 	add_child(_region)
 	_bake()
+
+
+# Open water on every side, as far as the mist lets you see.
+func _pour_sea() -> void:
+	var land := def.floors[0]
+	for f in def.floors:
+		land = land.merge(f)
+	var mat := ShaderMaterial.new()
+	mat.shader = SEA
+	mat.set_shader_parameter("noise", load("res://assets/town/noise.png"))
+	mat.set_shader_parameter("land", Vector4(land.position.x - 0.6, land.position.y - 0.6, land.end.x + 0.6, land.end.y + 0.6))
+	var plane := PlaneMesh.new()
+	plane.size = land.size + Vector2.ONE * 280.0
+	var water := MeshInstance3D.new()
+	water.name = "Sea"
+	water.mesh = plane
+	water.material_override = mat
+	water.position = Vector3(land.get_center().x, -1.0, land.get_center().y)
+	add_child(water)
+
+
+## Where the hero's chest is, so that a pillar in the way of the camera can open.
+func hero_stands(at: Vector3) -> void:
+	if town:
+		town.hero_stands(at)
+	elif _open_mat:
+		_open_mat.set_shader_parameter("hero_at", at)
 
 
 # A shut gate: a barrier across the middle of its doorway, which blocks the way and the view.
@@ -188,6 +242,8 @@ static func piece_files() -> Array[String]:
 	files = files.filter(func(path: String) -> bool: return ResourceLoader.exists(path))
 	if Run.place == "tollhaven":
 		files.append_array(TownKit.files())
+	else:
+		files.append(WRECKAGE)
 	return files
 
 
@@ -208,6 +264,23 @@ func warm_up(at: Vector3) -> Array[Node]:
 		made.append(one)
 		_copies(piece, [Transform3D(Basis.from_scale(Vector3.ONE * 0.01), at)])
 		made.append(get_child(get_child_count() - 1))
+	for mat: Material in [_glow_mat, _halo_mat]:
+		if mat:
+			var spot := MeshInstance3D.new()
+			spot.mesh = TownKit.quad()
+			spot.material_override = mat
+			spot.scale = Vector3.ONE * 0.01
+			add_child(spot)
+			spot.global_position = at
+			made.append(spot)
+	if _open_mat and not _piece("pillar").is_empty():
+		var one := MeshInstance3D.new()
+		one.mesh = _piece("pillar").mesh
+		one.material_override = _open_mat
+		one.scale = Vector3.ONE * 0.01
+		add_child(one)
+		one.global_position = at
+		made.append(one)
 	if town:
 		made.append_array(town.warm_up(at))
 	return made
@@ -279,10 +352,12 @@ func _raise_wall(r: Rect2, tall: float) -> bool:
 	var piece := _piece("barrier" if tall < kerb_below else "wall")
 	if piece.is_empty():
 		return false
+	if tall >= kerb_below:
+		tall = wall_looks
 	if thin <= 1.0:
 		_row(piece, r, tall)
 		if tall >= kerb_below and r.size.x > r.size.y:
-			_hang(r, tall)
+			_hang(r, 3.0)
 		return true
 	var t := minf(0.6, thin / 2.0)
 	_row(piece, Rect2(r.position.x, r.position.y, r.size.x, t), tall)
@@ -301,11 +376,14 @@ func _row(piece: Dictionary, r: Rect2, tall: float) -> void:
 	if length <= 0.0 or thick <= 0.0:
 		return
 	var n := maxi(1, roundi(length / piece_length))
-	var grow := Vector3(length / n / piece.size.x, tall / piece.size.y, thick / piece.size.z)
+	# a tall wall is laid in courses, so that its stones keep their shape
+	var courses := maxi(1, roundi(tall / 3.2))
+	var grow := Vector3(length / n / piece.size.x, tall / courses / piece.size.y, thick / piece.size.z)
 	var places: Array[Transform3D] = []
-	for i in n:
-		var along := (i + 0.5) * length / n
-		var at := Vector3(r.position.x + along, 0, r.get_center().y) if along_x else Vector3(r.get_center().x, 0, r.position.y + along)
+	for i in n * courses:
+		var along := (i % n + 0.5) * length / n
+		var up := floorf(float(i) / n) * tall / courses
+		var at := Vector3(r.position.x + along, up, r.get_center().y) if along_x else Vector3(r.get_center().x, up, r.position.y + along)
 		places.append(Transform3D(Basis.from_scale(grow).rotated(Vector3.UP, 0.0 if along_x else PI / 2), at))
 	_copies(piece, places)
 
@@ -334,6 +412,75 @@ func _hang(r: Rect2, tall: float) -> void:
 			_copies(banner, [Transform3D(Basis.from_scale(Vector3.ONE * 0.7), Vector3(x + gap / 2, drop, r.end.y - banner.low.z * 0.7 + 0.02))])
 	if not torch.is_empty():
 		_copies(torch, torches)
+		for t in torches:
+			_torches.append(t.origin + Vector3(0, 0.75, 0.42))
+
+
+# A flame at each torch, and its light on the wall behind and the floor below. It is painted light:
+# the engine allows few real ones.
+func _light_torches() -> void:
+	if _torches.is_empty():
+		return
+	_glow_mat = ShaderMaterial.new()
+	_glow_mat.shader = GLOW
+	_halo_mat = ShaderMaterial.new()
+	_halo_mat.shader = HALO
+	var flames: Array[Transform3D] = []
+	var patches: Array[Transform3D] = []
+	for t in _torches:
+		flames.append(Transform3D(Basis.from_scale(Vector3.ONE * 1.5), t))
+		patches.append(Transform3D(Basis.from_scale(Vector3(7.0, 6.4, 1.0)), t + Vector3(0, 0.3, -0.30)))
+		patches.append(Transform3D(Basis(Vector3.RIGHT, -PI / 2) * Basis.from_scale(Vector3(9.0, 8.0, 1.0)), Vector3(t.x, 0.025, t.z + 1.6)))
+	_glows(flames, _halo_mat, TORCHLIGHT)
+	_glows(patches, _glow_mat, TORCHLIGHT * 0.36)
+
+
+func _glows(places: Array[Transform3D], mat: Material, color: Color) -> void:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = TownKit.quad()
+	many.instance_count = places.size()
+	for i in places.size():
+		many.set_instance_transform(i, places[i])
+		many.set_instance_color(i, color)
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+
+# Dark shapes in the water off the open side, for the eye to rest on.
+func _drown() -> void:
+	if _kit_mat == null or not ResourceLoader.exists(WRECKAGE):
+		return
+	var land := def.floors[0]
+	for f in def.floors:
+		land = land.merge(f)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("2c4a50")
+	dark.vertex_color_use_as_albedo = true
+	dark.roughness = 1.0
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1889
+	var scene: Node = (load(WRECKAGE) as PackedScene).instantiate()
+	var places := {}
+	var kinds := ["sunk_church", "wreck", "masts", "smack", "sunk_house_a", "sunk_house_b", "rocks", "piles", "masts", "sunk_house_b"]
+	var x := land.position.x - 20.0
+	while x < land.end.x + 20.0:
+		var kind: String = kinds[dice.randi() % kinds.size()]
+		if not places.has(kind):
+			places[kind] = []
+		var at := Vector3(x, 0.1, land.end.y + dice.randf_range(10.0, 46.0))
+		places[kind].append(Transform3D(Basis(Vector3.UP, dice.randf_range(0, TAU)) * Basis.from_scale(Vector3.ONE * dice.randf_range(0.9, 1.4)), at))
+		x += dice.randf_range(5.0, 11.0)
+	for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if places.has(String(part.name)):
+			var list: Array[Transform3D] = []
+			list.assign(places[String(part.name)])
+			_copies({"mesh": part.mesh}, list, dark)
+	scene.free()
 
 
 func _solid(shape: Shape3D, mesh: Mesh, mat: Material, at: Vector3) -> StaticBody3D:

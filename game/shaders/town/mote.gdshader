@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, shadows_disabled, cull_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, shadows_disabled, cull_disabled, fog_disabled;
 
 // Small things in the air, moved by the graphics card alone: embers, smoke, drips, dust.
 // Each one's own numbers: what it is, where in its life it began, how far it goes, how fast.
@@ -40,6 +40,9 @@ void vertex() {
 		a = 0.5 + 0.5 * sin(TIME * 0.9 + seed * 100.0);
 	}
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * s, INV_VIEW_MATRIX[1] * s * tall, INV_VIEW_MATRIX[2] * s, vec4(o, 1.0));
+	// nothing drifts right in front of the lens, or shows from far off
+	float away = length(MODELVIEW_MATRIX[3].xyz);
+	a *= smoothstep(0.8, 3.5, away) * (1.0 - smoothstep(40.0, 70.0, away));
 	tint = COLOR.rgb * COLOR.a * a;
 	body *= COLOR.a * a;
 	life = t;

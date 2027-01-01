@@ -14,11 +14,10 @@ func test_the_game_starts_at_the_app():
 	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://scenes/app.tscn")
 
 
-func test_the_run_has_an_isometric_camera():
-	var run: Node = load("res://scenes/run.tscn").instantiate()
+func test_the_run_is_seen_from_behind_the_hero():
+	var run: Run = load("res://scenes/run.tscn").instantiate()
 	add_child_autofree(run)
-	var cam := run.get_node_or_null("Camera") as Camera3D
+	var cam := run.get_node_or_null("Camera") as ChaseCamera
 	assert_not_null(cam, "the run has a camera")
-	assert_eq(cam.projection, Camera3D.PROJECTION_ORTHOGONAL)
-	# about 45 degrees down
-	assert_almost_eq(cam.global_transform.basis.z.y, 0.7071, 0.01)
+	assert_eq(cam.projection, Camera3D.PROJECTION_PERSPECTIVE)
+	assert_eq(run.camera, cam)

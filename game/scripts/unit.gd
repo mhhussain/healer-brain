@@ -40,6 +40,11 @@ extends CharacterBody3D
 @export_range(0, 1) var release_from := 0.33
 ## How far off the edge of the screen, in pixels, a figure still plays its clips.
 @export var view_margin := 240.0
+## Further off than this, in metres, a figure stands still, and further than the next it is not drawn.
+@export var clip_range := 60.0
+@export var draw_range := 90.0
+## A figure this near the camera, in metres from its side, is not drawn: it would fill the screen.
+@export var lens_gap := 0.75
 ## The least time between two flinches, in seconds, so a tank is not forever flinching.
 @export var flinch_every := 1.2
 
@@ -50,6 +55,10 @@ extends CharacterBody3D
 
 ## Where the driver wants to go: a direction on the floor, up to length 1.
 var wish := Vector3.ZERO
+## The player's hero: the way it is steered, which is the way it looks as it runs, and whether it is
+## being turned now. Everyone else looks the way they go, and has no `aim`.
+var aim := NAN
+var aiming := false
 ## Its side of the rules, and the run it belongs to. Both are set by the run when it starts.
 var c: Combatant
 var run: Run
@@ -63,7 +72,6 @@ var _fall := 0.0
 var _flash := 0.0
 var _body_mat: StandardMaterial3D
 var _ring: MeshInstance3D
-var _marker: MeshInstance3D
 var _body_color := Color.WHITE
 # the wash over its figure, which tells it from another kind wearing the same one
 var _tint := Color.WHITE
@@ -72,6 +80,9 @@ var figure: Node3D
 var _anim: AnimationPlayer
 var _figure_mats: Array[StandardMaterial3D] = []
 var _clip := ""
+# running backwards: the clip is played the other way
+var _backing := false
+var _played_back := false
 # seconds left of an attack or a flinch, which standing clips must not cut short
 var _busy := 0.0
 var _seen := true
@@ -168,15 +179,16 @@ func _clip_named(clip: String) -> String:
 	return ""
 
 
-# Blends to a clip, unless it is the one already playing.
+# Blends to a clip, unless it is the one already playing that way round.
 func _show(clip: String, rate := 1.0) -> void:
-	if _clip == clip:
+	if _clip == clip and (rate < 0.0) == _played_back:
 		return
 	var found := _clip_named(clip)
 	if found == "":
 		return
 	_clip = clip
-	_anim.play(found, blend, rate)
+	_played_back = rate < 0.0
+	_anim.play(found, blend, rate, _played_back)
 
 
 ## Swings, shoots or throws: the attack clip, played once. Ignored on the move.
@@ -199,13 +211,23 @@ func _moving() -> bool:
 	return Vector2(velocity.x, velocity.z).length() > 0.6
 
 
-# Whether the figure is on the screen, or near enough to it.
+# Whether the figure is on the screen, or near enough to it. Puts it out of sight altogether when
+# it is very far off, or right in front of the lens.
 func _in_view() -> bool:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return true
-	var at := cam.unproject_position(global_position + Vector3(0, height * 0.5, 0))
-	return get_viewport().get_visible_rect().grow(view_margin).has_point(at)
+	var at := global_position + Vector3(0, height * 0.5, 0)
+	var eye := cam.global_position
+	var away := eye.distance_to(at)
+	var beside := Vector2(eye.x - at.x, eye.z - at.z).length() - radius
+	visual.visible = away < draw_range and (beside > lens_gap or eye.y > global_position.y + height + 0.4)
+	shadow.visible = away < draw_range
+	if away > clip_range:
+		return false
+	if away < height * 2.0:
+		return true
+	return not cam.is_position_behind(at) and get_viewport().get_visible_rect().grow(view_margin).has_point(cam.unproject_position(at))
 
 
 # Picks the clip for what the unit is doing now.
@@ -230,7 +252,7 @@ func _animate(delta: float) -> void:
 		_show("fall")
 	elif _moving():
 		_busy = 0.0
-		_show("run", maxf(speed / run_clip_speed, 1.0))
+		_show("run", maxf(speed / run_clip_speed, 1.0) * (-1.0 if _backing else 1.0))
 	elif _busy > 0.0:
 		pass
 	elif c and c.cast:
@@ -239,7 +261,7 @@ func _animate(delta: float) -> void:
 		_show("idle")
 
 
-# A ring under a hero's feet in its colour; yours is gold, with a marker over your head.
+# A ring under a hero's feet in its colour; yours is gold.
 func _mark() -> void:
 	var hoop := TorusMesh.new()
 	hoop.inner_radius = radius * 1.45
@@ -247,13 +269,6 @@ func _mark() -> void:
 	hoop.rings = 32
 	hoop.ring_segments = 4
 	_ring = _sign(hoop, Kit.GOLD if is_player else c.hero.color, Vector3(0, 0.04, 0))
-	if is_player:
-		var point := CylinderMesh.new()
-		point.top_radius = 0.2
-		point.bottom_radius = 0.0
-		point.height = 0.36
-		point.radial_segments = 4
-		_marker = _sign(point, Kit.GOLD, Vector3(0, height + 1.05, 0))
 
 
 # The same material settings as every other effect, so no new shader is built for it.
@@ -314,8 +329,12 @@ func _physics_process(delta: float) -> void:
 	if not (c and c.team == "enemy" and not c.engaged and velocity.is_zero_approx()):
 		move_and_slide()
 
-	if steering:
+	if steering and is_nan(aim):
 		_turn_to(want, delta)
+	elif steering:
+		_turn_by(want, delta)
+	elif aiming and is_alive():
+		facing = rotate_toward(facing, aim, turn_rate * delta)
 	elif is_alive() and c and run:
 		if c.cast and c.cast.dir != Vector3.ZERO:
 			# an aimed cast keeps pointing where it was aimed
@@ -325,6 +344,8 @@ func _physics_process(delta: float) -> void:
 			var t := run.unit_of(c.target_id)
 			if t and t.c.alive and t.c.team != c.team and (c.team == "enemy" or t.c.engaged):
 				_turn_to(t.global_position - global_position, delta)
+			elif not is_nan(aim):
+				facing = rotate_toward(facing, aim, turn_rate * delta)
 
 	if lift > 0.0 or _rise > 0.0:
 		lift += _rise * delta
@@ -347,14 +368,21 @@ func _physics_process(delta: float) -> void:
 		mat.albedo_color = _tint.darkened(0.45 * _fall)
 	if _anim:
 		_animate(delta)
-	if _marker:
-		_marker.visible = is_alive()
-		_marker.position.y = height + 1.05 + lift
 
 
 func _turn_to(dir: Vector3, delta: float) -> void:
 	if Vector2(dir.x, dir.z).length_squared() > 0.0001:
 		facing = rotate_toward(facing, atan2(-dir.x, -dir.z), turn_rate * delta)
+
+
+# The player's hero on the move: it looks the way it is steered and leans into a sidestep, and going
+# backwards it backs away, with its face to what it leaves.
+func _turn_by(want: Vector3, delta: float) -> void:
+	var off := angle_difference(aim, atan2(-want.x, -want.z))
+	_backing = absf(off) > deg_to_rad(100.0)
+	if _backing:
+		off = angle_difference(PI, off)
+	facing = rotate_toward(facing, aim + off * 0.65, turn_rate * delta)
 
 
 ## The way it faces, as a direction along the floor.

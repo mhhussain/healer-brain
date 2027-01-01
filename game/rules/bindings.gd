@@ -15,6 +15,7 @@ extends RefCounted
 ## Keys the game keeps for itself, and what for.
 const RESERVED := {
 	KEY_A: "moving", KEY_Q: "moving", KEY_D: "moving", KEY_E: "moving", KEY_W: "moving", KEY_S: "moving",
+	KEY_LEFT: "looking round", KEY_RIGHT: "looking round", KEY_UP: "looking round", KEY_DOWN: "looking round",
 	KEY_SPACE: "jumping", KEY_TAB: "targeting", KEY_ESCAPE: "the menu", KEY_P: "pausing", KEY_M: "the map",
 }
 ## The mouse buttons an ability can take, and the buttons a click-cast can use.

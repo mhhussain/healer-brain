@@ -1,8 +1,9 @@
 class_name PlayerInput
 extends Node
 
-# The player's keys and mouse for the unit this sits under: moving relative to the camera,
+# The player's keys and mouse for the unit this sits under: moving the way it is steered,
 # jumping, targeting and abilities. Presses are noted as they arrive and acted on in the tick.
+# The camera has the mouse's dragging, and with it the way the hero is steered: see chase_camera.gd.
 
 @onready var unit: Unit = get_parent()
 
@@ -16,6 +17,20 @@ func _ready() -> void:
 	Controls.install()
 	# ahead of the unit's own tick, so a key press moves it on the same tick
 	process_physics_priority = -1
+	var cam := _camera()
+	if cam:
+		cam.steered = true
+		cam.clicked.connect(_on_clicked)
+
+
+func _camera() -> ChaseCamera:
+	return unit.run.camera if unit.run else get_viewport().get_camera_3d() as ChaseCamera
+
+
+# A click, which is a button let go before the mouse had moved. The right button targets as well.
+func _on_clicked(_button: MouseButton, at: Vector2) -> void:
+	_click = true
+	_click_at = at
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -41,14 +56,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_use(Bindings.ability_for_key(Run.keys, unit.c.hero.id, event.physical_keycode))
 	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			_click = true
-			_click_at = event.position
-		else:
-			# a middle or side button casts whatever is bound to it, wherever the pointer is
-			var button := Bindings.combo_of(event.button_index, false, false, false)
-			if button in Bindings.MOUSE:
-				_use(Bindings.ability_for_mouse(Run.keys, unit.c.hero.id, button))
+		# a middle or side button casts whatever is bound to it, wherever the pointer is
+		var button := Bindings.combo_of(event.button_index, false, false, false)
+		if button in Bindings.MOUSE:
+			_use(Bindings.ability_for_mouse(Run.keys, unit.c.hero.id, button))
 
 
 # The key is used up here, so the menu it opens does not take the same press as "close".
@@ -76,17 +87,19 @@ func click_frame(hero_id: int, event: InputEventMouseButton) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var cam := get_viewport().get_camera_3d()
+	var cam := _camera()
 	if cam == null:
 		return
-	var stick := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	unit.wish = Controls.ground_direction(stick, cam.global_basis)
+	var stick := Controls.stick(cam.steering or Run.keys.step_keys, cam.running())
+	unit.wish = Controls.along(stick, cam.heading)
+	unit.aim = cam.heading
+	unit.aiming = cam.turning() or cam.steering
 
 	var run := unit.run
 	if run == null:
 		return
 	if _tab:
-		run.combat.tab_target()
+		run.combat.tab_target(cam.global_position, cam.ahead())
 	if _clear:
 		unit.c.target_id = 0
 	if _click:

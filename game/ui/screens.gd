@@ -8,13 +8,18 @@ extends RefCounted
 
 ## What each key does, for the settings and the pause menu: [the keys as printed on them, what].
 const CONTROLS := [
-	["Move", [["W", "A", "S", "D"], "Move. Q and E also go left and right."]],
+	["Move", [["W", "S"], "Run forward and back away."]],
+	["Move", [["A", "D"], "Turn. With the right button held, step sideways."]],
+	["Move", [["Q", "E"], "Step sideways."]],
 	["Move", [["Space"], "Jump."]],
-	["Fight", [["Tab"], "Target the next enemy. A left click targets the one under the mouse."]],
+	["Look", [["Right drag"], "Turn your hero, and the camera with you."]],
+	["Look", [["Left drag"], "Look round without turning. The arrow keys do it too."]],
+	["Look", [["Both"], "Both buttons held: run where you look."]],
+	["Look", [["Wheel"], "Nearer and further."]],
+	["Fight", [["Tab"], "Target the next enemy in front of you. A click targets the one under the mouse."]],
 	["Fight", [["1", "6"], "Your six abilities. An ally ability goes to the ally under the mouse, a party frame or the figure; with nobody under it, to you."]],
 	["Fight", [["Z", "X", "C"], "What you press of your gear: weapon, armour, trinket."]],
 	["See", [["M"], "The chart, between fights."]],
-	["See", [["Wheel"], "Zoom in and out."]],
 	["See", [["Esc"], "Clear your target; again for this menu."]],
 	["See", [["P"], "Pause."]],
 ]
@@ -207,6 +212,49 @@ static func markers_row(save: SaveData, on_change: Callable) -> Control:
 	return box
 
 
+## How the camera and the steering answer: how fast a drag turns, which way up and down go, and
+## whether A and D turn or step.
+static func camera_rows(save: SaveData, on_change: Callable) -> Control:
+	var col := Kit.vbox(10)
+	col.name = "Camera"
+	var row := Kit.hbox(14)
+	row.add_child(Kit.label("How fast the mouse turns the camera", 17))
+	var slider := HSlider.new()
+	slider.name = "LookSpeed"
+	slider.min_value = 0.3
+	slider.max_value = 3.0
+	slider.step = 0.1
+	slider.value = save.look_speed
+	slider.custom_minimum_size = Vector2(250, 28)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	var share := Kit.label("%d%%" % roundi(save.look_speed * 100.0), 17, Kit.BONE, true)
+	share.custom_minimum_size.x = 52
+	slider.value_changed.connect(func(v: float) -> void:
+		save.look_speed = v
+		share.text = "%d%%" % roundi(v * 100.0)
+		on_change.call())
+	row.add_child(share)
+	col.add_child(row)
+	var step := CheckBox.new()
+	step.name = "StepKeys"
+	step.text = "A and D step sideways instead of turning"
+	step.button_pressed = save.step_keys
+	step.toggled.connect(func(on: bool) -> void:
+		save.step_keys = on
+		on_change.call())
+	col.add_child(step)
+	var flip := CheckBox.new()
+	flip.name = "LookFlipped"
+	flip.text = "Dragging down looks up"
+	flip.button_pressed = save.look_flipped
+	flip.toggled.connect(func(on: bool) -> void:
+		save.look_flipped = on
+		on_change.call())
+	col.add_child(flip)
+	return col
+
+
 ## The start screen: see ui/setup_screen.gd. `on_change` is called whenever the save has changed
 ## and `on_start` when the run should begin; `go` holds what opens the other screens: "route",
 ## "team", "gear", "settings" and "title", any of which may be missing.
@@ -287,7 +335,7 @@ static func settings(save: SaveData, hero_id: String, on_change: Callable, on_ba
 	keys.add_child(keys_col)
 	tabs.add_child(keys)
 
-	tabs.add_child(_leaf("Sound and signs", [sound_row(save, on_change), markers_row(save, on_change)]))
+	tabs.add_child(_leaf("Camera and sound", [camera_rows(save, on_change), sound_row(save, on_change), markers_row(save, on_change)]))
 
 	if on_save_file.is_valid():
 		var files := Kit.hbox(12)
@@ -346,7 +394,7 @@ static func pause(save: SaveData, hero_id: String, on_change: Callable, on_resum
 	editor.changed.connect(on_change)
 	keys.add_child(editor)
 	tabs.add_child(keys)
-	tabs.add_child(_leaf("Sound and signs", [sound_row(save, on_change), markers_row(save, on_change)]))
+	tabs.add_child(_leaf("Camera and sound", [camera_rows(save, on_change), sound_row(save, on_change), markers_row(save, on_change)]))
 	all.add_child(tabs)
 	Kit.panel_of(root).add_child(all)
 	return root

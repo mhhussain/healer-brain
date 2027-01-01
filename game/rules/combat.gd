@@ -17,6 +17,8 @@ const AGGRO := 11.0
 ## A press this long before an ability is ready still goes off, the moment it can.
 const QUEUE_WINDOW := 0.5
 const TAB_RANGE := 45.0
+## Half the angle that counts as in front of the player, in radians: about what the screen shows.
+const TAB_VIEW := 0.75
 const DEATH_PENALTY := 5.0
 ## An AI tank gathering the packs of a pull is given this long before the party stops holding
 ## its damage for it, in seconds.
@@ -1219,13 +1221,20 @@ func press(idx: int, ally_id := 0) -> void:
 	_queued = {"idx": idx, "target_id": target_id, "until": time + QUEUE_WINDOW}
 
 
-## Targets the next enemy in sight: those already fighting first, then the nearest.
-func tab_target() -> void:
+## Targets the next enemy in sight: those already fighting first, then the nearest. Told where the
+## player looks from and which way, it keeps to those in front as long as there are any.
+func tab_target(eye := Vector3.ZERO, ahead := Vector3.ZERO) -> void:
 	var p := player
 	var list := enemies.filter(func(e: Combatant) -> bool:
 		return e.alive and dist(e, p) <= TAB_RANGE and sees(p, e))
 	if list.is_empty():
 		return
+	if ahead != Vector3.ZERO:
+		var way := Vector2(ahead.x, ahead.z)
+		var front := list.filter(func(e: Combatant) -> bool:
+			return absf(way.angle_to(Vector2(e.pos.x - eye.x, e.pos.z - eye.z))) < TAB_VIEW)
+		if not front.is_empty():
+			list = front
 	list.sort_custom(func(a: Combatant, b: Combatant) -> bool:
 		if a.engaged != b.engaged:
 			return a.engaged

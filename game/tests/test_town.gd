@@ -56,7 +56,7 @@ func test_every_piece_the_layout_names_exists():
 		wanted[p[0]] = "a pillar"
 	for name: String in ["lamp_wall", "mole_gate", "mole_gate_open"]:
 		wanted[name] = "doors"
-	for table: Dictionary in [TownLayout.LIGHTS, TownLayout.HEIGHTS, TownMotes.FROM]:
+	for table: Dictionary in [TownLayout.LIGHTS, TownMotes.FROM, Town.OUTSIDE]:
 		for name: String in table:
 			wanted[name] = "a table"
 	for name: String in wanted:

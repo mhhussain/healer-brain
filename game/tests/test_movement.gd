@@ -50,14 +50,29 @@ func test_turns_to_face_the_way_it_goes():
 	assert_almost_eq(looking.x, 1.0, 0.01)
 
 
-func test_keys_follow_the_camera():
-	# the camera in the main scene: looking down from a corner
-	var basis := Basis.from_euler(Vector3(deg_to_rad(-45), deg_to_rad(-45), 0))
-	var up := Controls.ground_direction(Vector2.UP, basis)
-	var right := Controls.ground_direction(Vector2.RIGHT, basis)
-	assert_almost_eq(up, Vector3(1, 0, -1).normalized(), Vector3.ONE * 0.001, "W goes up the screen")
-	assert_almost_eq(right, Vector3(1, 0, 1).normalized(), Vector3.ONE * 0.001, "D goes to the right of it")
-	assert_almost_eq(Controls.ground_direction(Vector2(1, -1), basis).length(), 1.0, 0.001, "two keys are no faster than one")
+func test_keys_follow_the_way_the_hero_is_steered():
+	assert_almost_eq(Controls.along(Vector2.UP, 0.0), Vector3.FORWARD, Vector3.ONE * 0.001, "W goes ahead")
+	assert_almost_eq(Controls.along(Vector2.RIGHT, 0.0), Vector3.RIGHT, Vector3.ONE * 0.001, "E goes to the right of that")
+	assert_almost_eq(Controls.along(Vector2.UP, PI / 2), Vector3.LEFT, Vector3.ONE * 0.001, "turned a quarter to the left, W goes that way")
+	assert_almost_eq(Controls.along(Vector2.DOWN, PI / 2), Vector3.RIGHT, Vector3.ONE * 0.001, "and S backs away from it")
+	assert_almost_eq(Controls.along(Vector2(1, -1), 0.3).length(), 1.0, 0.001, "two keys are no faster than one")
+
+
+func test_a_steered_hero_keeps_its_face_to_what_it_backs_away_from():
+	hero.aim = 0.0
+	hero.wish = Vector3.BACK
+	await wait_physics_frames(20)
+	assert_almost_eq(hero.forward(), Vector3.FORWARD, Vector3.ONE * 0.05)
+	assert_almost_eq(hero.velocity.length(), hero.speed, 0.01, "backwards is as fast as forwards")
+
+
+func test_a_sidestep_leans_but_does_not_turn_away():
+	hero.aim = 0.0
+	hero.wish = Vector3.RIGHT
+	await wait_physics_frames(20)
+	var f := hero.forward()
+	assert_gt(f.x, 0.5, "it leans the way it goes")
+	assert_lt(f.z, -0.3, "and still looks ahead")
 
 
 func test_q_and_e_move_too():

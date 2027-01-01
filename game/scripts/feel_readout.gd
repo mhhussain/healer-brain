@@ -4,7 +4,7 @@ extends Label
 # draws. F3 shows and hides it.
 
 @export var run: Run
-@export var camera: IsoCamera
+@export var camera: ChaseCamera
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -16,5 +16,5 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not visible or run == null or run.player == null or camera == null:
 		return
-	text = "%.1f m/s   zoom %.0f m   %d fps%s" % [run.player.velocity.length(), camera.zoom, Engine.get_frames_per_second(),
+	text = "%.1f m/s   camera %.1f m   %d fps%s" % [run.player.velocity.length(), camera.distance, Engine.get_frames_per_second(),
 		"   AI playing" if Run.autoplay else ""]

@@ -40,6 +40,7 @@ var town: Town
 
 var _now := {}
 var _env: Environment
+var _sky: NightSky
 var _sun: DirectionalLight3D
 var _omnis: Array[OmniLight3D] = []
 var _dark := 0.0
@@ -61,6 +62,7 @@ func start(t: Town) -> void:
 		# its own copy, so that the next run elsewhere starts with the scene's
 		world.environment = world.environment.duplicate()
 		_env = world.environment
+		_sky = stage.get_node_or_null("Sky") as NightSky
 	_sun = stage.get_node_or_null("Sun") as DirectionalLight3D if stage else null
 	for i in LIGHTS:
 		var o := OmniLight3D.new()
@@ -135,9 +137,6 @@ func _process(delta: float) -> void:
 func _focus() -> Vector3:
 	if _run and _run.player and is_instance_valid(_run.player):
 		return _run.player.get_global_transform_interpolated().origin
-	var cam := get_viewport().get_camera_3d()
-	if cam:
-		return cam.global_position - cam.global_basis.z * (cam.global_position.y / cam.global_basis.z.y)
 	return town.def.start
 
 
@@ -148,6 +147,8 @@ func _apply() -> void:
 		_env.background_color = _now.deep
 		_env.ambient_light_color = _now.shade
 		_env.ambient_light_energy = _now.shade_power * (1.0 - _dark * 0.6)
+	if _sky:
+		_sky.paint((_now.fog as Color).lerp(_now.sky, 0.12), (_now.deep as Color).darkened(0.35), _now.moon, _dark)
 	if _sun:
 		_sun.light_color = _now.figure
 		_sun.light_energy = _now.figure_power * (1.0 - _dark * 0.75)

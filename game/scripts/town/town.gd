@@ -7,6 +7,7 @@ extends Node3D
 # the way or the view: whatever looks solid stands on a wall, on a pillar or off the floor.
 
 const TOWN := preload("res://shaders/town/town.gdshader")
+const PILLAR := preload("res://shaders/town/town_pillar.gdshader")
 const CUT := preload("res://shaders/town/town_cut.gdshader")
 const FLOOR := preload("res://shaders/town/floor.gdshader")
 const WATER := preload("res://shaders/town/water.gdshader")
@@ -16,10 +17,27 @@ const SEA := -1.1
 const PIECE := 4.0  # how long a length of wall is made
 ## Towards the moon: the same way the scene's light falls on the figures.
 const MOON_DIR := Vector3(0.3214, 0.766, 0.5567)
-## How far a tall thing may reach above the line of sight to the floor behind it.
-const SLACK := 1.0
+## Rooms further off than this from the camera, in metres to their middle, are lost in the mist and
+## not drawn. What stands tall enough to steer by is drawn from anywhere.
+const SEEN := 122.0
+const LANDMARKS: Array[String] = ["lighthouse", "abbey_far", "great_hull"]
+## What has nothing on its back, being made to be seen from inside its room, and the piece that is
+## stood behind it, facing out.
+const OUTSIDE := {
+	"wall_stone": "wall_stone", "wall_stone_weed": "wall_stone", "wall_stone_grate": "wall_stone",
+	"smoke_wall": "wall_plank", "smoke_oven": "wall_plank", "wall_vats": "wall_plank", "loft_wall": "wall_plank", "loft_window": "wall_plank",
+	"count_wall": "wall_stone", "count_window": "wall_stone", "strongroom": "wall_stone", "store_wall": "wall_stone", "store_shelves": "wall_stone",
+	"hall_wall": "wall_stone", "hall_banner": "wall_stone", "rope_shed": "wall_plank", "wall_planks": "wall_plank", "wall_saws": "wall_plank",
+	"dock_wall": "wall_stone", "dock_stair": "wall_stone", "wall_sea": "wall_stone", "wall_sea_rail": "wall_stone", "house_gable": "wall_plank",
+}
+## Lower than this, in metres, or thinner, the camera goes over and through things without a thought.
+const TALL := 1.9
+const NOT_SOLID: Array[String] = ["lamp_wall", "bunting", "washing", "gate_arch", "tide_board", "signpost", "masts", "mooring", "buoy", "post_stone", "post_wood", "post_corner", "post_pile", "ship_ribs", "derrick", "hand_cart", "rack_fish", "weigh_scales", "rain_butt"]
+const BULK := 0.35
 
 var def: LevelDef
+## What the camera may not go through, if whoever builds the town wants to know.
+var sight: SightBlocks
 var ground: TownGround
 var weather: TownWeather
 var motes: TownMotes
@@ -31,6 +49,7 @@ var taken: Array[Vector3] = []
 var _mats: Array[ShaderMaterial] = []
 var _town: ShaderMaterial
 var _cut: ShaderMaterial
+var _pillar: ShaderMaterial
 var _halo: ShaderMaterial
 var _batches := {}  # [room, piece] -> [[Transform3D, Color], ...]
 var _halos := {}  # room -> [[Vector3, size, Color], ...]
@@ -96,6 +115,7 @@ func room_index(key: String) -> int:
 
 func _make_materials() -> void:
 	_town = material(TOWN)
+	_pillar = material(PILLAR)
 	_cut = material(CUT)
 	_cut.set_shader_parameter("cutouts", load(TownKit.CUTOUTS))
 	_halo = ShaderMaterial.new()
@@ -141,6 +161,14 @@ func put_at(piece: String, where: Transform3D, tint := Color.WHITE) -> void:
 		_batches[key] = []
 	_batches[key].append([where, tint])
 	motes.from_piece(_room, piece, where)
+	if sight:
+		var mesh := TownKit.piece(piece)
+		if mesh:
+			var box := where * mesh.get_aabb()
+			if box.end.y > TALL and minf(box.size.x, box.size.z) > BULK and not NOT_SOLID.has(piece):
+				# what leans or stands askew fills less than its box
+				box = box.grow(-0.15)
+				sight.add(AABB(Vector3(box.position.x, minf(box.position.y, 0.0), box.position.z), Vector3(box.size.x, box.end.y - minf(box.position.y, 0.0), box.size.z)))
 	for l: Array in TownLayout.LIGHTS.get(piece, []):
 		lamp(where * (l[0] as Vector3), l[1], l[2], l[3] if l.size() > 3 else Color("f2b24c"), l[4] if l.size() > 4 else 1.0)
 
@@ -185,6 +213,8 @@ func _flush() -> void:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		node.name = "%s_%d" % [key[1], key[0]]
+		if not LANDMARKS.has(key[1]):
+			node.visibility_range_end = SEEN
 		add_child(node)
 		if not TownLayout.NO_SHADE.has(key[1]):
 			ground.shade_of(many)
@@ -201,6 +231,7 @@ func _flush() -> void:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		node.material_override = _halo
+		node.visibility_range_end = SEEN
 		add_child(node)
 	_batches.clear()
 	_halos.clear()
@@ -239,6 +270,7 @@ func _floor(r: Rect2, mat: ShaderMaterial) -> void:
 	node.mesh = plane
 	node.material_override = mat
 	node.position = Vector3(r.get_center().x, 0, r.get_center().y)
+	node.visibility_range_end = SEEN
 	add_child(node)
 
 
@@ -323,10 +355,11 @@ func _raise_walls() -> void:
 				at += Vector3(sin(deg_to_rad(TURN[who.side])), 0, cos(deg_to_rad(TURN[who.side]))) * 0.03
 			if w.height >= 2.0:
 				var name: String = "-" if who.door >= 0 or i >= list.size() else list[i]
-				if name == "-" or not fits(name, at, who.side):
+				if name == "-":
 					name = _any(style.wall)
 				var shade := 1.0 + _dice.randf_range(-0.10, 0.06)
 				put(name, at, TURN[who.side], Color(shade, shade, shade), fit)
+				_back(name, at, who.side, Color(shade, shade, shade) * 0.8, fit)
 			else:
 				put(_any(style.low), at, TURN[who.side], Color.WHITE, fit)
 				put(_any(style.quay), at, TURN[who.side], Color.WHITE, fit)
@@ -336,34 +369,24 @@ func _any(of: Array) -> String:
 	return of[_dice.randi() % of.size()]
 
 
-## Whether a front of that kind can stand there without hiding any floor behind it.
-func fits(piece: String, at: Vector3, side: String) -> bool:
-	var back := Vector3(0, 0, -1) if side == "N" else Vector3(1, 0, 0)
-	for reach: Array in TownLayout.HEIGHTS.get(piece, [[0.3, 3.0]]):
-		if reach[1] > clear_height(at + back * reach[0]) + SLACK:
-			return false
-	return true
+# Closes the back of a piece that has none, with a plainer one as tall, and stands the quay under it.
+func _back(name: String, at: Vector3, side: String, tint: Color, fit: Vector3) -> void:
+	if not OUTSIDE.has(name):
+		return
+	var box := TownKit.piece(name).get_aabb()
+	var plain := TownKit.piece(OUTSIDE[name]).get_aabb()
+	var turn := deg_to_rad(TURN[side])
+	var out := Vector3(-sin(turn), 0, -cos(turn))
+	var deep := maxf(-box.position.z - 0.45, 0.25)
+	put(OUTSIDE[name], at + out * deep, TURN[side] + 180.0, tint, Vector3(fit.x, box.end.y / plain.end.y, 1.0))
 
 
-## How tall a thing at that spot may be before the camera, looking over it, loses sight of floor.
-func clear_height(at: Vector3) -> float:
-	var step := 0.25
-	var d := 0.7
-	while d < 16.0:
-		var p := Vector2(at.x, at.z) + Vector2(0.7071, -0.7071) * d
-		for f in def.floors:
-			if f.has_point(p):
-				return d
-		d += step
-	return 16.0
-
-
-# The corners of the quays, where the camera sees round them: a pier down into the water.
+# The corners of the quays: a pier down into the water.
 func _turn_corners() -> void:
 	for i in def.rooms.size():
 		var r: Rect2 = def.rooms[i].rect
 		_room = i
-		for at: Vector2 in [Vector2(r.position.x - 0.3, r.end.y + 0.3), Vector2(r.position.x - 0.3, r.position.y - 0.3), Vector2(r.end.x + 0.3, r.end.y + 0.3)]:
+		for at: Vector2 in [Vector2(r.position.x - 0.3, r.end.y + 0.3), Vector2(r.position.x - 0.3, r.position.y - 0.3), Vector2(r.end.x + 0.3, r.end.y + 0.3), Vector2(r.end.x + 0.3, r.position.y - 0.3)]:
 			put(look.style(def, i).pier, Vector3(at.x, 0, at.y))
 
 
@@ -416,8 +439,13 @@ func _shade_pillars() -> void:
 			ground.shade_of(many)
 
 
+## Tells the pillars where the hero is, so that one in the way of the camera can open.
+func hero_stands(at: Vector3) -> void:
+	_pillar.set_shader_parameter("hero_at", at)
+
+
 ## Draws one piece by itself, for things that come and go: a pillar, a gate, a lamp.
-func single(piece: String) -> MeshInstance3D:
+func single(piece: String, opens := false) -> MeshInstance3D:
 	if piece == "":
 		piece = "post_corner"
 	var mesh := TownKit.piece(piece)
@@ -428,6 +456,8 @@ func single(piece: String) -> MeshInstance3D:
 	for i in mesh.get_surface_count():
 		var own := mesh.surface_get_material(i)
 		mesh.surface_set_material(i, _cut if own and own.resource_name == "cut" or own == _cut else _town)
+		if opens and mesh.surface_get_material(i) == _town:
+			node.set_surface_override_material(i, _pillar)
 	return node
 
 
@@ -437,7 +467,7 @@ func open_gate(_gate: int) -> void:
 
 # ---------- the drowned town
 
-## Fills the open water with roofs, wrecks and piles, wherever they would hide no floor.
+## Fills the open water with roofs, wrecks and piles, wherever there is room.
 func drown() -> void:
 	var bounds := def.floors[0]
 	for f in def.floors:
@@ -457,7 +487,7 @@ func drown() -> void:
 			if gap < land:
 				land = gap
 				nearest = r
-		if land < d[1] * 0.75 + 0.9 or land > 24.0 or d[2] > clear_height(at) - d[1] * 0.8:
+		if land < d[1] * 0.75 + 0.9 or land > 24.0:
 			continue
 		if taken.any(func(t: Vector3) -> bool: return Vector2(t.x - at.x, t.z - at.z).length() < t.y + d[1] + 0.8):
 			continue

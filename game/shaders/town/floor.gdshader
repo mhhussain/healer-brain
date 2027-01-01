@@ -53,17 +53,17 @@ void fragment() {
 	float pool_edge = big.b * 0.25 + texture(noise, p * 0.043 + 0.37 + bent).r + (fine.r - 0.5) * 0.16 + low * 0.10 + (wet - 0.5) * 0.4;
 	float puddle = smoothstep(0.85, 0.92, pool_edge);
 	c *= mix(1.0, 0.70, smoothstep(0.70, 0.88, pool_edge));
-	vec3 lit = c * light_on(vec3(p.x, 0.0, p.y), vec3(0.0, 1.0, 0.0), s * 0.85, g.r);
+	vec3 lit = c * light_on(vec3(p.x, 0.0, p.y), vec3(0.0, 1.0, 0.0), FROM_ABOVE, s * 0.85, g.r);
 	lit += lamp * g.r * g.r * power.z * 0.05;
 	lit *= 1.0 - s * 0.22;
 	if (puddle > 0.0) {
-		// what the wet gives back: the pale sky, and lamps further up the screen
+		// what the wet gives back: the pale sky, and lamps further off
 		vec2 wob = (fine.ga - 0.5) * 0.7;
-		vec2 up = vec2(0.7071, -0.7071);
+		vec2 up = normalize(-INV_VIEW_MATRIX[2].xz + 0.0001); // away from the camera, along the ground
 		float drops = ring(p * 0.9, TIME) + ring(p * 0.9 + 17.3, TIME * 1.13);
 		float glint = ground_at(p + up * 1.8 + wob).r * 0.6 + ground_at(p + up * 3.2 + wob * 1.6).r * 0.4;
 		float cloud = textureLod(noise, (p + wob * 0.5) * 0.024 + vec2(TIME * 0.003, 0.0), 0.0).r;
-		float streaks = textureLod(noise, vec2(dot(p, up) * 0.03, dot(p, vec2(0.7071)) * 0.35) + wob * 0.05, 1.0).a;
+		float streaks = textureLod(noise, vec2(dot(p, up) * 0.03, dot(p, vec2(-up.y, up.x)) * 0.35) + wob * 0.05, 1.0).a;
 		vec3 mirror = mix(deep * 1.1, sky * 1.25 + moon * 0.30, smoothstep(0.35, 0.80, cloud + (fine.b - 0.3) * 0.18)) * 0.50 * (1.0 - s * 0.5);
 		mirror += lamp * glint * glint * power.z * (0.12 + 0.85 * smoothstep(0.45, 0.75, streaks)) + moon * drops * 0.10;
 		lit = mix(lit, mirror + lit * 0.22, puddle * 0.9);

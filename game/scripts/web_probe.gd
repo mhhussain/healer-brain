@@ -4,7 +4,7 @@ extends Node
 # browser test can read where the hero is and how the game is running.
 
 @export var run: Run
-@export var camera: IsoCamera
+@export var camera: ChaseCamera
 
 
 func _ready() -> void:
@@ -20,7 +20,7 @@ func _process(_delta: float) -> void:
 		"z": unit.global_position.z,
 		"speed": unit.velocity.length(),
 		"facing": unit.facing,
-		"zoom": camera.zoom,
+		"zoom": camera.distance, "heading": camera.heading, "swing": camera.swing, "pitch": camera.pitch_deg, "captured": Input.mouse_mode == Input.MOUSE_MODE_CAPTURED,
 		"fps": Engine.get_frames_per_second(),
 		"ticks": Engine.get_physics_frames(),
 	}

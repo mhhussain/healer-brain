@@ -21,7 +21,7 @@ void fragment() {
 	vec4 b = texture(noise, p * 0.090 - vec2(TIME * 0.008, -TIME * 0.011));
 	vec4 c = texture(noise, p * 0.23 + vec2(-TIME * 0.02, TIME * 0.013));
 	vec2 slope = vec2(a.r - b.g, a.a - b.r) * 0.9 + (c.ga - 0.5) * 0.35;
-	vec2 up = vec2(0.7071, -0.7071);
+	vec2 up = normalize(-INV_VIEW_MATRIX[2].xz + 0.0001); // away from the camera, along the ground
 	float near = ground_at(p).b;
 	// lamps and walls stand upside down in it, a little further up the screen
 	vec2 w = slope * 1.6;

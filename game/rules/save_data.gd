@@ -47,6 +47,11 @@ var clicks := {}
 var routes := {}
 ## Whether the next pull's spots are marked on the ground during a run.
 var markers := true
+## The camera: how fast dragging turns it (1 is as made), whether dragging down looks up, and
+## whether A and D step sideways instead of turning.
+var look_speed := 1.0
+var look_flipped := false
+var step_keys := false
 ## What is owned: items as rules/items.gd describes them, each with a number of its own.
 var items: Array = []
 var next_item := 1
@@ -214,7 +219,7 @@ func use_slot(def: LevelDef, at: int) -> void:
 
 func to_dict() -> Dictionary:
 	return {"v": VERSION, "place": place, "progress": progress, "party": party, "slot": slot,
-		"volume": volume, "muted": muted, "markers": markers, "keys": keys, "mouse": mouse, "clicks": clicks,
+		"volume": volume, "muted": muted, "markers": markers, "look_speed": look_speed, "look_flipped": look_flipped, "step_keys": step_keys, "keys": keys, "mouse": mouse, "clicks": clicks,
 		"routes": routes, "items": items, "next_item": next_item, "teams": teams, "team": team, "gear_keys": gear_keys, "coin": coin, "dry": dry}
 
 
@@ -268,6 +273,10 @@ static func from_dict(d: Dictionary) -> SaveData:
 	s.volume = clampf(float(d.get("volume", 0.8)), 0.0, 1.0)
 	s.muted = d.get("muted", false) is bool and d.get("muted", false)
 	s.markers = not (d.get("markers", true) is bool) or d.get("markers", true)
+	if d.get("look_speed") is float or d.get("look_speed") is int:
+		s.look_speed = clampf(float(d.look_speed), 0.3, 3.0)
+	s.look_flipped = d.get("look_flipped") is bool and d.look_flipped
+	s.step_keys = d.get("step_keys") is bool and d.step_keys
 	s._read_bindings(d)
 	s._read_routes(d)
 	s._read_gear(d)
@@ -318,7 +327,7 @@ func _read_gear(d: Dictionary) -> void:
 	if codes is Array and codes.size() == 3:
 		for i in 3:
 			if codes[i] is int or codes[i] is float:
-				gear_keys[i] = int(codes[i])
+				gear_keys[i] = int(codes[i]) if not Bindings.RESERVED.has(int(codes[i])) else 0
 	# a key does one thing: an ability that already has one of these keeps it
 	for hero_id: String in keys:
 		for ab_id: String in keys[hero_id]:
@@ -360,6 +369,10 @@ func _read_bindings(d: Dictionary) -> void:
 				var pair: Variant = saved_keys[ab_id]
 				if known.has(ab_id) and pair is Array and pair.size() == 2:
 					keys[id][ab_id] = [int(pair[0]), int(pair[1])]
+					for i in 2:
+						# a key the game has since kept for itself
+						if Bindings.RESERVED.has(keys[id][ab_id][i]):
+							keys[id][ab_id][i] = 0
 		var saved_mouse: Variant = d.get("mouse", {}).get(id) if d.get("mouse") is Dictionary else null
 		if saved_mouse is Dictionary:
 			mouse[id] = {}

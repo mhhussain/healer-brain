@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/iso_camera.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/chase_camera.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/feel_readout.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/web_probe.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/run.gd" id="6"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://ui/world_overlay.gd" id="8"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/zone_view.gd" id="9"]
+
+[ext_resource type="Script" path="res://scripts/night_sky.gd" id="11"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -46,10 +48,14 @@ light_energy = 1.1
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(0.7071, 0.5, -0.5, 0, 0.7071, 0.7071, 0.7071, -0.5, 0.5, -13, 21.21, 15)
-projection = 1
 current = true
-size = 18.0
+near = 0.12
+far = 420.0
 script = ExtResource("1")
+
+[node name="Sky" type="MeshInstance3D" parent="." node_paths=PackedStringArray("world")]
+script = ExtResource("11")
+world = NodePath("../World")
 
 [node name="Zones" type="Node3D" parent="." node_paths=PackedStringArray("run")]
 script = ExtResource("9")

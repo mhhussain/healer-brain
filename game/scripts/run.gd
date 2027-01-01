@@ -39,7 +39,10 @@ static var route: Route
 @export_range(0.05, 1.0) var sandbox_damage_taken := 1.0
 @export var hud: Hud
 @export var overlay: WorldOverlay
-@export var camera: IsoCamera
+@export var camera: ChaseCamera
+
+## How far off a click finds a figure, in metres.
+const REACH_OF_CLICK := 60.0
 
 var combat: Combat
 var player: Unit
@@ -124,7 +127,9 @@ func _ready() -> void:
 	_tank_mark = _spot_mark(combat.tank().hero.color)
 	_own_mark = _spot_mark(Kit.GOLD)
 	if camera and player:
-		camera.follow(player)
+		camera.blocks = level.sight
+		camera.steered = not autoplay
+		camera.follow(player, _way_on())
 	if hud:
 		hud.alert("%s, level %d" % [def.name, chosen_level])
 		hud.ability_clicked.connect(func(idx: int) -> void: combat.press(idx))
@@ -237,7 +242,22 @@ func _start_over() -> void:
 		h.target_id = 0
 		unit_of(h.id).place(h.pos)
 	if camera and player:
-		camera.follow(player)
+		camera.follow(player, _way_on())
+
+
+# The way your hero looks when put down somewhere: towards the first corner on the way to the
+# next pull, or failing that the way the party faces.
+func _way_on() -> float:
+	var next := combat.next_pull()
+	if next.is_empty() or next.packs.is_empty():
+		return PI / -2.0
+	var here := player.c.pos
+	var to: Vector3 = next.packs[0].units[0].pos
+	for corner in level.path(here, to):
+		if Combat.flat(here, corner) > 4.0:
+			to = corner
+			break
+	return atan2(here.x - to.x, here.z - to.z)
 
 
 func _process(_delta: float) -> void:
@@ -251,10 +271,10 @@ func _process(_delta: float) -> void:
 	# ally abilities go to the ally under the mouse: a party frame, or the figure itself
 	var cam := get_viewport().get_camera_3d()
 	if cam:
-		var figure := unit_under(cam, get_viewport().get_mouse_position(), "hero")
+		# with the mouse away turning the camera, it is over nobody
+		var figure := unit_under(cam, get_viewport().get_mouse_position(), "hero") if camera == null or not camera.holds_mouse() else null
 		combat.hover_ally_id = hover_frame_id if hover_frame_id > 0 else figure.c.id if figure else 0
-	if camera:
-		camera.fight = _fight()
+	level.hero_stands(player.get_global_transform_interpolated().origin + Vector3(0, 1.0, 0))
 	_show_spots()
 
 
@@ -297,31 +317,29 @@ func _spot_mark(color: Color) -> MeshInstance3D:
 	return mark
 
 
-# Where the fight is from your hero: the middle of the enemies in it, or nowhere.
-func _fight() -> Vector3:
-	var es := combat.engaged_enemies()
-	if es.is_empty() or not player.c.alive:
-		return Vector3.ZERO
-	var mid := Vector3.ZERO
-	for e in es:
-		mid += unit_of(e.id).global_position / es.size()
-	return Vector3(mid.x - player.global_position.x, 0, mid.z - player.global_position.z)
-
-
 ## The living unit of that team whose figure is under that point of the screen, or null.
 func unit_under(cam: Camera3D, screen: Vector2, team: String) -> Unit:
 	var from := cam.project_ray_origin(screen)
 	var to := from + cam.project_ray_normal(screen) * 500.0
 	var best: Unit = null
 	var best_d := INF
+	var eye := cam.global_position
 	for u: Unit in _units.values():
 		if u.c.team != team or not u.c.alive:
 			continue
 		var foot := u.global_position
+		var away := eye.distance_to(foot)
+		if away > REACH_OF_CLICK:
+			continue
 		var pts := Geometry3D.get_closest_points_between_segments(from, to, foot, foot + Vector3(0, u.height, 0))
 		var d := pts[0].distance_to(pts[1])
-		# a little generous, so a near miss still counts
-		if d <= u.c.radius * 1.4 + 0.25 and d < best_d:
+		# a little generous, so a near miss still counts, and more so far off, where all is small.
+		# Of two under the pointer the one in front is meant.
+		if d <= u.c.radius * 1.4 + 0.25 + away * 0.012:
+			d = maxf(d - u.c.radius, 0.0) + away * 0.05
+		else:
+			continue
+		if d < best_d:
 			best_d = d
 			best = u
 	return best
@@ -337,7 +355,7 @@ func _on_event(e: Dictionary) -> void:
 				src.swing()
 			# a heavy hit on a hero jolts the screen, more so when it is on you
 			if camera and tgt.c.hero and e.amt >= tgt.c.max_hp * 0.12:
-				camera.shake(0.28 if tgt.is_player else 0.14)
+				camera.shake(0.16 if tgt.is_player else 0.05)
 			if overlay:
 				if tgt.c.team == "enemy":
 					if e.amt > 0.0:
@@ -381,6 +399,8 @@ func _on_event(e: Dictionary) -> void:
 			# driven back: everyone is where the rules have put them
 			for u: Unit in _units.values():
 				u.place(u.c.pos)
+			if camera and player:
+				camera.follow(player, _way_on())
 		"reset":
 			for c in combat.packs[e.id].units:
 				unit_of(c.id).place(c.pos)

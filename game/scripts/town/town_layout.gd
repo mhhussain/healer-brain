@@ -271,45 +271,6 @@ const LIGHTS := {
 	"buoy": [[Vector3(0.2, 0.7, 0), 3.0, 0.4, Color("e2583c"), 0.8]],
 }
 
-## How tall a front is at each distance behind its face, so that none is put where it would hide floor.
-const HEIGHTS := {
-	"house_plaster": [[0.2, 3.3], [1.35, 4.9]],
-	"house_blind": [[0.2, 3.5], [1.35, 5.0]],
-	"house_gable": [[0.0, 5.5], [2.8, 5.5]],
-	"stall_fish": [[0.2, 3.1], [1.3, 4.2]],
-	"stall_crab": [[0.2, 3.1], [1.3, 4.2]],
-	"stall_eel": [[0.2, 3.1], [1.3, 4.2]],
-	"shed_net": [[0.2, 3.1], [1.35, 4.7]],
-	"shed_loft": [[0.2, 4.9], [1.4, 6.4]],
-	"shed_salt": [[0.2, 3.0], [1.3, 4.2]],
-	"smoke_wall": [[0.2, 4.3]],
-	"smoke_oven": [[0.6, 5.8]],
-	"wall_vats": [[0.2, 3.2], [2.3, 3.6]],
-	"loft_wall": [[0.2, 5.0]],
-	"loft_window": [[0.2, 5.0]],
-	"tenement": [[0.0, 7.2], [1.2, 9.0]],
-	"shop_candle": [[0.0, 4.9], [1.5, 6.4]],
-	"shop_chandler": [[0.2, 3.1], [1.3, 4.3]],
-	"house_stone": [[0.0, 5.6], [1.5, 7.0]],
-	"count_wall": [[0.2, 4.3]],
-	"count_window": [[0.2, 4.3]],
-	"strongroom": [[0.2, 4.3]],
-	"store_wall": [[0.3, 4.1], [1.0, 4.1]],
-	"store_shelves": [[0.2, 4.3], [0.9, 4.2]],
-	"hall_wall": [[0.2, 5.6]],
-	"hall_banner": [[0.2, 5.6]],
-	"rope_shed": [[0.0, 3.2], [2.0, 4.2]],
-	"shed_boat": [[0.2, 3.3], [1.35, 4.7]],
-	"shed_forge": [[0.2, 3.4], [1.3, 5.6]],
-	"wall_logs": [[0.2, 3.2], [2.0, 3.0]],
-	"wall_planks": [[0.2, 3.2], [1.9, 3.1]],
-	"wall_saws": [[0.2, 3.7]],
-	"dock_wall": [[0.2, 1.8], [1.1, 3.8]],
-	"dock_stair": [[0.2, 1.8], [1.1, 3.8]],
-	"wall_sea": [[0.3, 3.3]],
-	"house_tall": [[0.0, 5.4], [1.4, 7.2]],
-}
-
 ## Pieces that throw no shade worth painting.
 const NO_SHADE := {"chequer": true, "bay_marks": true, "floor_planks": true, "drain": true, "weed_patch": true, "quay_stone": true, "quay_ladder": true, "quay_chain": true, "quay_pile": true, "coil": true, "gutter": true, "fish_spill": true, "mosaic": true, "gull_sits": true, "bunting": true, "sea_stair": true, "quay_rock": true, "net_spread": true, "salt_pan": true, "ash_grate": true, "web_floor": true, "paving_cross": true, "carpet": true, "papers": true, "rails": true, "seal_floor": true, "rope_line": true, "keel_track": true, "shavings": true, "sawdust": true, "saw_pit": true, "slip": true, "pier_deck": true, "light_floor": true, "washing": true, "life_ring": true}
 

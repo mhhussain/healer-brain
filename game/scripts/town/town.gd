@@ -32,7 +32,7 @@ const OUTSIDE := {
 }
 ## Lower than this, in metres, or thinner, the camera goes over and through things without a thought.
 const TALL := 1.9
-const NOT_SOLID: Array[String] = ["lamp_wall", "bunting", "washing", "gate_arch", "tide_board", "signpost", "masts", "mooring", "buoy", "post_stone", "post_wood", "post_corner", "post_pile", "ship_ribs", "derrick", "hand_cart", "rack_fish", "weigh_scales", "rain_butt"]
+const NOT_SOLID: Array[String] = ["lamp_wall", "bunting", "washing", "tide_board", "signpost", "masts", "mooring", "buoy", "post_stone", "post_wood", "post_corner", "post_pile", "ship_ribs", "derrick", "hand_cart", "rack_fish", "weigh_scales", "rain_butt"]
 const BULK := 0.35
 
 var def: LevelDef

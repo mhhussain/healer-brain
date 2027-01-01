@@ -4,7 +4,7 @@ Status: **approved and built.** The game is the Godot project in [`game/`](game/
 
 **Next:** route planning, a second and larger dungeon, and gear were agreed on 15 November 2026. All but the last step is built: the dungeon is rooms joined by doorways, enemies are worth count, a beaten party starts again from a sanctuary lamp, you can plan a route on a map which the AI then follows, there is a second dungeon, and a finished run gives a chest of gear that teams wear. Rare gear with abilities of its own, coin and a shop are not built yet. Section 12 sums it up; the full record is [`docs/routing-and-gear-plan.md`](docs/routing-and-gear-plan.md).
 
-Fourfold was first built in TypeScript as a side-on belt-scroller (kept at the tag `typescript-game`), and this document was written for that game. It was then rebuilt in Godot with an isometric view, which is the game now. The rules here hold for it, and section 3 (controls) describes it. Some passages, section 11 above all, still describe how the first version looked and sounded; where the game differs from them:
+Fourfold was first built in TypeScript as a side-on belt-scroller (kept at the tag `typescript-game`), and this document was written for that game. It was then rebuilt in Godot, first with an isometric view and now with the camera behind the hero, which is the game. The rules here hold for it, and section 3 (controls) describes it. Some passages, section 11 above all, still describe how the first version looked and sounded; where the game differs from them:
 
 - The dungeon, heroes, enemies, AI, clock, unlocks and bests are all in and run to the same times as before (all-AI: about 7:25 to 8:05 at level 1, 10:15 to 11:00 at level 5, 12:00 to 13:00 at level 7).
 - Effects over time always get their last tick. In the TypeScript game rounding dropped it for some, so Mending Kelp healed 360 and Tallow Burn dealt 200; here they give the 420 and 240 their descriptions promise.
@@ -22,7 +22,7 @@ Fourfold is an original, solo, browser-based dungeon runner in the style of time
 |---|---|
 | Control | You play one hero per run. AI plays the other three. |
 | Party | 1 tank, 1 healer, 2 DPS. You choose every slot, duplicates allowed. |
-| View | Real-time isometric: a 3D floor seen from a fixed camera looking down from one corner, which follows your hero. (The first version was a belt-scroller seen from the side.) |
+| View | Third person: a camera behind your hero that you turn with the mouse, as in World of Warcraft. (The first version was a belt-scroller seen from the side; the second looked down from a fixed corner.) |
 | Run | Two dungeons, each with an enemy count to meet and a timer, run by a route you may plan on a map. The Drowned Abbey is short and linear: 6 trash packs, 3 bosses, 14 minutes. Tollhaven is large, with a choice of ways through: 22 trash packs, 4 bosses, 25 minutes (section 7b). |
 | Levels | Enemies gain 8% health and damage per level (compounding), plus new abilities at levels 3, 6 and 9. No cap. |
 | Unlocks | Timing a level opens the next in that dungeon; a fast clear opens two or three (section 2). Each dungeon keeps its own levels; they are shared across heroes. |
@@ -64,20 +64,27 @@ Result rules:
 
 | Input | Action |
 |---|---|
-| W A S D | Move as the screen shows it: W up the screen, S down it, A left, D right. Two keys together move on the diagonal at the same speed. Your hero faces its target, or the move direction if it has none. |
-| Q E | Also left and right. |
+| W S | Run forward and back away. Backwards is as fast as forwards, and your hero keeps its face to what it leaves. |
+| A D | Turn your hero, and the camera with it. With the right mouse button held, or with "A and D step sideways" set, step sideways instead. |
+| Q E | Step sideways. |
+| Right mouse button, dragged | Turn your hero and the camera together. |
+| Left mouse button, dragged | Look round without turning your hero. Once the hero runs, the camera swings back behind. |
+| Both mouse buttons | Run forward. |
+| Arrow keys | Look round, as the left button does, for anyone on a trackpad. |
+| Mouse wheel | Move the camera nearer and further, between 2.2 and 19 m. Two-finger scroll or pinch does the same on a trackpad. |
 | Space | Jump. For show only: it clears nothing and changes nothing in a fight. |
-| Mouse wheel | Zoom in and out between two limits. Two-finger scroll or pinch does the same on a trackpad. |
-| Tab | Target the next enemy in line of sight, nearest first. |
-| Left click | Target the enemy whose figure is under the mouse; a near miss still counts. |
+| Tab | Target the next enemy in line of sight: those on the screen before those behind you, then those already fighting, then the nearest. |
+| Click, left or right | Target the enemy whose figure is under the mouse; a near miss still counts. A press that is dragged is no click. |
 | 1–6 | Use ability. T is also the interrupt and ` is also the personal defensive (the fifth ability). All of these can be changed. |
 | Middle and side mouse buttons | Use the ability bound to them, wherever the pointer is. Unbound by default. |
 | Esc | Clear target; again to open the pause menu. |
 | P | Pause. |
 | M | Open the map, between fights; M or Esc closes it. The run stands still while it is open. |
 
-- **Movement** is relative to the camera, not the dungeon: the halls run from the lower left of the screen to the upper right, so W and D together walk straight along them. The hero reaches full speed (8.5 m/s) in about a tenth of a second and stops as quickly.
-- **The camera** never turns. It trails the hero slightly and leads about a metre in the direction of travel.
+- **Movement** goes by the way your hero is steered (its heading). The hero reaches full speed (8.5 m/s) in about a tenth of a second and stops as quickly. Standing in a fight, it faces its target by itself: you never fail to strike for facing the wrong way.
+- **The camera** stands 9.5 m behind, looking 21 degrees down. Walls and houses push it in; low walls do not, and pillars between it and you turn to dots. The mouse pointer goes while you drag and comes back where it was.
+- **What you cannot see** is pointed at: a red arrowhead round the middle of the screen for each enemy off the screen that is after you, and a gold one for your target.
+- **Settings**: how fast a drag turns, which way is up, and whether A and D turn or step.
 - **Enemy abilities** go to your enemy target. With no target, they go to the tank's target.
 - **Ally abilities** go to the ally under the mouse (hero on the map or party frame). With no ally under the mouse, they go to yourself.
 - **Auto-attacks** fire on your enemy target whenever it is in range and in line of sight.
@@ -87,7 +94,7 @@ Result rules:
 - Every ability has two key slots and one mouse-button slot (middle, side back, side forward). The editor is in the settings and in the pause menu, and bindings are saved per hero.
 - A key or button does one thing: binding it to an ability takes it away from the ability that had it.
 - Gear has three keys of its own, one for each slot: **Z** for the weapon, **X** for the armour, **C** for the trinket. They are the same for every hero and are changed in the same editor. Only a slot holding something that is pressed does anything; so far that is some trinkets.
-- Movement, Space, Tab, Esc, P and M are kept for the game and cannot be bound.
+- Movement, the arrow keys, Space, Tab, Esc, P and M are kept for the game and cannot be bound.
 - An ally ability cast from a key or mouse button lands on the ally under the pointer, as usual.
 
 ### Click-to-cast (healers)
@@ -116,7 +123,7 @@ Result rules:
 - Ground effects and melee attacks ignore line of sight.
 - You can see the whole room; line of sight limits actions, not vision.
 - Ranges and line of sight are measured on the floor. There are no lanes: an enemy deeper in the room is hit like any other.
-- A pillar turns see-through while someone stands behind it.
+- A pillar turns see-through where it stands between the camera and your hero.
 
 ### Threat
 
@@ -337,7 +344,7 @@ The harbour town under the Abbey. It was proposed in [`docs/tollhaven-proposal.m
 The numbers are the pulls of the safe way, the dotted lines the patrols' rounds, and the diamonds the lamps.
 
 - **Layout**: eighteen rooms. The party starts on the Sea Stair, which opens into the **Fish Market**. Three wings lead off the market, each three rooms and then a boss: west (Net Row, the Drying Yard, the Smokehouse, the Net Loft), north (Chandlers' Cross, the Counting Rooms, the Bonded Store, the Custom House) and east (Keel Street, the Timber Yard, the Sawpit, the Dry Dock). Two passages join the wings near their far ends: **Gutter Lane** from the Smokehouse to Chandlers' Cross, and the **Ropewalk** from Chandlers' Cross to the Sawpit. A pier, the **Mole**, runs from the market to the **Harbour Light**, where the last boss is; its gate is shut until the other three bosses are at rest.
-- **Rooms** are 30 m or more across and joined by 6 m doorways. North and east walls are tall; south and west walls, which the camera looks over, are 1.45 m: low enough to hide little, high enough to block sight.
+- **Rooms** are 30 m or more across and joined by 6 m doorways. North and east walls are tall; south and west walls are 1.45 m, just high enough to block sight, so that every room is open to the harbour on two sides.
 - **Packs**: 22 of keepers, two to a room in the market and the nine wing rooms and one in each passage. In most rooms one pack stands where it guards the way through, and the other in a far corner where it can be walked past. Three are patrols: the Harbour Watch round the market, the Rope Gang up and down the Ropewalk, and the Yard Watch round the Timber Yard.
 - **Count**: it holds 300 and asks for 231. By the safe way's order, the eight packs that cannot be left are Net Row, the Drying Racks, the Smoke Racks, Gutter Lane, the Cross Well, the Counting Desks, the Bonded Casks and the Saw Benches. Two more can be left only at the cost of a long walk at the end, because they stand over the doors back into the market: Keel Street (261 m round) and the Fish Stalls (420 m). Taken in another order, or by the passages, the choice changes: Net Row and the Drying Yard can be left out altogether by going to Mother Hask through Gutter Lane.
 - **Lamps**: one on the Sea Stair, and one by the door of each boss's room, lit when that boss falls.
@@ -540,7 +547,8 @@ Rare gear on top of plain gear at the ceiling, the same party, single runs again
   - A patrol's round is drawn as a dotted line, and a shut gate as red bars across its doorway. The key says what each gate waits for.
   - Over a run, packs already dead are shown as done and cannot be moved, the party's positions are shown, and changes take effect at once.
 - **Telegraphs**: ground circles and cones drawn on the floor before they hit.
-- **Camera**: follows your hero, runs 1 m ahead of the way you are walking, and leans up to 7 m towards the fight, so both stay on screen. AI teammates fight within 21 m of their target for the same reason. A heavy hit on a hero jolts the screen, more so when it is on you; this is off when the system asks for reduced motion.
+- **Camera**: behind your hero; see section 3. AI teammates fight within 21 m of their target. A heavy hit on a hero jolts the screen a little, more when it is on you.
+- **A slow machine**: when a run stays under 42 frames a second for three seconds, the 3D view is drawn with fewer dots, in up to three steps. The interface stays sharp.
 - **Alerts**: a short text call for major boss casts.
 - **The start screen**: on the left the two dungeons as cards and the levels as counters (with the times to beat, what the chest can hold, what the run pays and the record); in the middle the four heroes, what each wears and which you play; on the right the route as a small chart and who waits there. Under them is the button that starts the run, and a box that lets the AI play all four.
 - **The team editor** lists the teams, lets you choose the heroes and the one you play, and for a team of your own what each of them wears. It says when a hero wears a whole set and what the party's legendary does, and why something would not go on. It shows the abilities of the hero you play and a short "how to play".

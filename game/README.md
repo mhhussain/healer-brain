@@ -1,6 +1,6 @@
 # Fourfold in Godot
 
-The game: an isometric dungeon runner, published at https://mhhussain.github.io/healer-brain/. Its rules are in [`DESIGN.md`](../DESIGN.md). It began as a rebuild of a TypeScript game; the brief for that is [`docs/godot-rebuild-handoff.md`](../docs/godot-rebuild-handoff.md). What is planned next (rare gear, coin and a shop) is in [`docs/routing-and-gear-plan.md`](../docs/routing-and-gear-plan.md).
+The game: a dungeon runner seen from behind your hero, published at https://mhhussain.github.io/healer-brain/. Its rules are in [`DESIGN.md`](../DESIGN.md). It began as a rebuild of a TypeScript game; the brief for that is [`docs/godot-rebuild-handoff.md`](../docs/godot-rebuild-handoff.md). What is planned next (rare gear, coin and a shop) is in [`docs/routing-and-gear-plan.md`](../docs/routing-and-gear-plan.md).
 
 Godot **4.7.2**, GDScript, Compatibility renderer. CI uses the same version (`.github/workflows/deploy.yml`).
 
@@ -22,7 +22,8 @@ Godot **4.7.2**, GDScript, Compatibility renderer. CI uses the same version (`.g
   - `figure_sheet.gd`: one sheet of one figure straight from its `.glb`, near and at the game's angle, in each clip.
   - `fight.gd`: puts the party in front of one of Tollhaven's packs or bosses, for `--write-movie`.
   - `frame_cost.gd`: fights the same packs in a window and prints draw calls, triangles, memory and time for a frame.
-  - `tour.gd`: stands the camera over rooms and spots of a dungeon and saves a picture of each.
+  - `tour.gd`: stands your hero in rooms and spots of a dungeon, looks each way asked for and saves a picture of each.
+  - `play.gd`: plays one pull with real key presses and mouse drags, as a beginner would, and says how it went.
   - `voice_manifest.gd`: writes the list of voice lines from the story.
   - `full_save.gd`: writes the save with everything in it (see "A save with everything in it").
   - `level_check.gd`: looks over a level's packs (can each be stood at, seen and pulled, how near its neighbours are) and says which packs the safe way could leave standing.
@@ -55,7 +56,7 @@ godot --headless --path game -s tests/tools/full_save.gd
 
 Three keys are for looking under the bonnet during a run:
 
-- F3 shows speed, zoom and frames a second.
+- F3 shows speed, how far off the camera is, frames a second and how sharply the 3D view is drawn.
 - F8 swaps the dungeon for the sandbox hall: two packs in two rooms, starting over when cleared.
 - F9 lets the AI play your hero too, to watch. Such a run is not recorded.
 

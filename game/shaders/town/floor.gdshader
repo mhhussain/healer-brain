@@ -65,7 +65,7 @@ void fragment() {
 		float cloud = textureLod(noise, (p + wob * 0.5) * 0.024 + vec2(TIME * 0.003, 0.0), 0.0).r;
 		float streaks = textureLod(noise, vec2(dot(p, up) * 0.03, dot(p, vec2(-up.y, up.x)) * 0.35) + wob * 0.05, 1.0).a;
 		vec3 mirror = mix(deep * 1.1, sky * 1.25 + moon * 0.30, smoothstep(0.35, 0.80, cloud + (fine.b - 0.3) * 0.18)) * 0.50 * (1.0 - s * 0.5);
-		mirror += lamp * glint * glint * power.z * (0.12 + 0.85 * smoothstep(0.45, 0.75, streaks)) + moon * drops * 0.10;
+		mirror += lamp * glint * glint * power.z * (0.22 + 0.40 * smoothstep(0.30, 0.95, streaks)) + moon * drops * 0.10;
 		lit = mix(lit, mirror + lit * 0.22, puddle * 0.9);
 		// the bright lip of the water
 		lit += (sky * 0.10 + moon * 0.03) * smoothstep(0.0, 0.35, puddle) * smoothstep(1.0, 0.55, puddle) * (1.0 - s * 0.6);

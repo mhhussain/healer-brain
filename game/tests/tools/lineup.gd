@@ -1,7 +1,7 @@
 extends SceneTree
 
-# A developer tool, not a test: stands the whole cast in two rows under the game's camera angle
-# and light, each playing one clip, so that --write-movie can record frames to look at. From
+# A developer tool, not a test: stands the whole cast in two rows, seen from above a corner, under
+# the game's light, each playing one clip, so that --write-movie can record frames to look at. From
 # the repo root:
 #   godot --path game -s tests/tools/lineup.gd --write-movie "$PWD/build/shots/l.png" --fixed-fps 60 --quit-after 40 -- attack 15 0
 # The last words are the clip (idle if left out), how many metres tall the view is, and how far

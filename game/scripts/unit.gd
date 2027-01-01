@@ -364,7 +364,7 @@ func _physics_process(delta: float) -> void:
 	shadow.scale = Vector3.ONE * (1.0 - 0.4 * minf(lift, 1.0))
 	_body_mat.albedo_color = _body_color.lerp(Color.WHITE, 0.6 * _flash).darkened(0.45 * _fall)
 	for mat in _figure_mats:
-		mat.emission = Color.WHITE * (0.2 * _flash)
+		mat.emission = Color.WHITE * (0.3 * _flash)
 		mat.albedo_color = _tint.darkened(0.45 * _fall)
 	if _anim:
 		_animate(delta)

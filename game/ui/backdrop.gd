@@ -150,25 +150,29 @@ func _halo(at: Vector3, size: float, tone: Color) -> void:
 	add_child(glow)
 
 
-# Specks adrift in the lamplight.
+# Specks adrift in the lamplight, moved by the graphics card as Tollhaven's dust is. The engine's own
+# particles are not used: in a browser one of them can be drawn so large that the screen turns white.
 func _motes() -> void:
-	var dust := CPUParticles3D.new()
-	dust.amount = 46
-	dust.lifetime = 9.0
-	dust.preprocess = 9.0
-	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	dust.emission_box_extents = Vector3(9, 2.6, 3)
-	dust.position = Vector3(0, 3.6, 2.0)
-	dust.direction = Vector3(1, 0.4, 0)
-	dust.spread = 60.0
-	dust.gravity = Vector3.ZERO
-	dust.initial_velocity_min = 0.08
-	dust.initial_velocity_max = 0.3
-	dust.scale_amount_min = 0.03
-	dust.scale_amount_max = 0.075
-	var quad := QuadMesh.new()
-	quad.material = _shader("halo", {"tone": Color("ffc67a")})
-	dust.mesh = quad
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 46
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.use_custom_data = true
+	many.mesh = TownKit.quad()
+	many.instance_count = 46
+	for i in many.instance_count:
+		var at := Vector3(dice.randf_range(-9, 9), dice.randf_range(1.0, 6.2), dice.randf_range(-1, 5))
+		many.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * dice.randf_range(0.04, 0.09)), at))
+		many.set_instance_color(i, Color("ffc67a", 0.5))
+		many.set_instance_custom_data(i, Color(TownMotes.DUST, dice.randf(), dice.randf_range(0.5, 1.6), 0.0))
+	var dust := MultiMeshInstance3D.new()
+	dust.name = "Motes"
+	dust.multimesh = many
+	dust.material_override = ShaderMaterial.new()
+	(dust.material_override as ShaderMaterial).shader = TownMotes.SHADER
+	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dust.custom_aabb = AABB(Vector3(-12, 0, -4), Vector3(24, 9, 12))
 	add_child(dust)
 
 

@@ -227,24 +227,24 @@
    ]
   },
   "surface_flags": {
-   "kind": "surface",
-   "subject": "Worn limestone flagstones of mixed rectangular sizes with chipped edges and fine cracks",
+   "kind": "surface_own",
+   "subject": "Worn pale buff-grey limestone flagstones of mixed rectangular sizes with chipped edges and fine cracks",
    "size": [
     1280,
     1280
    ]
   },
   "surface_deck": {
-   "kind": "surface",
-   "subject": "Tarred dark wooden pier planks laid horizontally, running left to right across the whole frame, with narrow gaps, iron nail heads and worn grain",
+   "kind": "surface_own",
+   "subject": "Very dark brown tarred wooden pier planks laid horizontally, running left to right across the whole frame, with narrow gaps, iron nail heads and worn grain",
    "size": [
     1280,
     1280
    ]
   },
   "surface_boards": {
-   "kind": "surface",
-   "subject": "Scuffed wooden floorboards laid horizontally, running left to right across the whole frame, with staggered board ends, nail heads and scratches",
+   "kind": "surface_own",
+   "subject": "Scuffed warm brown wooden floorboards laid horizontally, running left to right across the whole frame, with staggered board ends, nail heads and scratches",
    "size": [
     1280,
     1280
@@ -267,8 +267,8 @@
    ]
   },
   "surface_brick": {
-   "kind": "surface",
-   "subject": "A wall of old handmade bricks in running bond, uneven and chipped, with crumbly lime mortar",
+   "kind": "surface_own",
+   "subject": "A wall of old handmade dull red-brown clay bricks in running bond, uneven and chipped, with crumbly pale lime mortar",
    "size": [
     1280,
     1280
@@ -291,8 +291,8 @@
    ]
   },
   "surface_planks": {
-   "kind": "surface",
-   "subject": "Upright boat timber planks running vertically from top to bottom across the whole frame, weathered and tarred, with wooden pegs and caulked seams",
+   "kind": "surface_own",
+   "subject": "Wide upright boat timber planks of weathered tarred brown wood running vertically from top to bottom across the whole frame, with wooden pegs and caulked seams",
    "size": [
     1280,
     1280
@@ -302,5 +302,6 @@
  "painting": "{subject}. Painterly stylised game concept art, rich brushwork, moody lamplight against cold teal, tarred wood, rope, verdigris and wet stone, no lettering.",
  "portrait": "Extreme close-up bust portrait painting of {subject}. The head fills most of the frame, cropped at the upper chest, three-quarter view. A chunky cartoon game character with exaggerated rounded features, a big nose, large expressive eyes and simple bold shapes, painterly brushwork, warm key light and cool teal rim light, plain dark teal painted background.",
  "texture": "Flat top-down scan of a blank old sea chart paper, aged cream parchment with water stains, soft creases and fold lines, faint thin rhumb lines and a very faint small compass rose near one corner, large empty areas, even flat lighting, fills the whole frame edge to edge, no lettering, no objects.",
- "surface": "{subject}. A repeating game ground or wall texture, seen perfectly flat on from straight ahead, filling the whole frame edge to edge with features of the same size everywhere, flat even diffuse light, no cast shadows, no perspective, no border. Hand-painted storybook game art, chunky shapes, thick visible brushwork, drowned teal shades with a few warm amber tints, no lettering, no objects."
+ "surface": "{subject}. A repeating game ground or wall texture, seen perfectly flat on from straight ahead, filling the whole frame edge to edge with features of the same size everywhere, flat even diffuse light, no cast shadows, no perspective, no border. Hand-painted storybook game art, chunky shapes, thick visible brushwork, drowned teal shades with a few warm amber tints, no lettering, no objects.",
+ "surface_own": "{subject}. A repeating game ground or wall texture, seen perfectly flat on from straight ahead, filling the whole frame edge to edge with features of the same size everywhere, flat even diffuse light, no cast shadows, no perspective, no border. Hand-painted storybook game art, chunky shapes, thick visible brushwork, the material keeps its own true colour, muted, with cool teal only in the shadows and grooves and a few warm amber highlights, no lettering, no objects."
 }
